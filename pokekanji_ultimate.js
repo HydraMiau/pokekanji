@@ -1206,4 +1206,270 @@
     link.href = getPortraitUrl(b.dex, b.shiny, "Happy");
   };
   renderBuddy("Normal");
+  /* -----------------------------------------------------------------------
+     12. ADAPTACIÓN MÓVIL: BARRA FLOTANTE DE KANJI CON TECLADO ABIERTO
+     ----------------------------------------------------------------------- */
+  const mobCss = document.createElement("style");
+  mobCss.textContent = `
+    .mobile-sticky-kanji {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 95;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px 11px;
+      background: linear-gradient(180deg, var(--panel-top) 0%, var(--panel-bot) 100%);
+      border-bottom: 4px solid var(--border-gold);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
+    }
+    .mobile-sticky-kanji.visible { display: flex; }
+
+    .mob-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .mob-portrait {
+      width: 48px;
+      height: 48px;
+      border-radius: 6px;
+      border: 2px solid var(--border-cream);
+      background: var(--panel-inner);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .mob-portrait img { width: 100%; height: 100%; object-fit: cover; }
+
+    .mob-kanji-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+    }
+    .mob-furi {
+      font-family: var(--font-kanji);
+      font-size: 14px;
+      color: var(--accent-yellow);
+      line-height: 1.1;
+      min-height: 15px;
+    }
+    .mob-furi.hidden { display: none; }
+    .mob-kanji {
+      font-family: var(--font-kanji);
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 1.05;
+      color: #fff;
+      text-shadow: 2px 2px 0 #000;
+      white-space: nowrap;
+    }
+
+    .mob-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .mob-meta {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: var(--accent-blue);
+    }
+    .mob-actions {
+      display: flex;
+      gap: 5px;
+    }
+    .mob-mini-btn {
+      background: var(--panel-inner);
+      border: 2px solid #596c9e;
+      color: #fff;
+      border-radius: 4px;
+      padding: 4px 7px;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .mob-timer-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 5px;
+      background: rgba(0, 0, 0, 0.5);
+    }
+    .mob-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #06d6a0, #4cc9f0);
+      transition: width 0.1s linear;
+    }
+    .mob-timer-fill.warn { background: #ffd166; }
+    .mob-timer-fill.danger { background: #ef476f; }
+
+    @media (max-width: 720px) {
+      .arena-wrapper { height: 290px; }
+      .kanji-char { font-size: 52px; }
+      .top-bar { padding: 6px 10px; margin-top: 2px; }
+      .sync-strip { font-size: 14px; padding: 4px 8px; }
+      .command-panel { padding: 10px 12px; }
+      #answerInput { font-size: 20px; padding: 9px 10px; }
+    }
+  `;
+  document.head.appendChild(mobCss);
+
+  // Crear la barra flotante móvil en el DOM
+  const mobBar = document.createElement("div");
+  mobBar.id = "mobileStickyKanji";
+  mobBar.className = "mobile-sticky-kanji";
+  mobBar.innerHTML = `
+    <div class="mob-left">
+      <div class="mob-portrait" id="mobPortraitFrame">
+        <img id="mobPortrait" class="pixel-art" alt="Pokémon">
+      </div>
+      <div class="mob-kanji-wrap">
+        <div class="mob-furi" id="mobFuri"></div>
+        <div class="mob-kanji" id="mobKanji">一</div>
+      </div>
+    </div>
+    <div class="mob-right">
+      <div class="mob-meta" id="mobMeta">⏱️ 12.0s · 0/5</div>
+      <div class="mob-actions">
+        <button class="mob-mini-btn" id="mobBtnTTS" title="Escuchar">🗣️</button>
+        <button class="mob-mini-btn" id="mobBtnFuri" title="Furigana">あ</button>
+        <button class="mob-mini-btn" id="mobBtnHint" title="Pista">💡</button>
+      </div>
+    </div>
+    <div class="mob-timer-bar"><div class="mob-timer-fill" id="mobTimerFill"></div></div>
+  `;
+  document.body.appendChild(mobBar);
+
+  // Evitar que pulsar los botones rápidos cierre el teclado móvil
+  ["mobBtnTTS", "mobBtnFuri", "mobBtnHint"].forEach(id => {
+    const btn = document.getElementById(id);
+    btn.addEventListener("mousedown", e => e.preventDefault());
+    btn.addEventListener("touchstart", e => { e.preventDefault(); btn.click(); }, { passive: false });
+  });
+  document.getElementById("mobBtnTTS").onclick = () =>
+    currentEntry && speakJapanese(currentEntry.readings[0] || currentEntry.kanji);
+  document.getElementById("mobBtnFuri").onclick = () => toggleFurigana();
+  document.getElementById("mobBtnHint").onclick = () => useProgressiveHint();
+
+  let inputFocused = false;
+  let kanjiOffscreen = false;
+
+  function syncMobileStickyContent() {
+    if (!currentEntry) return;
+    const prog = getProg(currentEntry.uid);
+    const cap = prog.count >= 5;
+    const len = Array.from(currentEntry.kanji).length;
+
+    const kEl = document.getElementById("mobKanji");
+    kEl.textContent = currentEntry.kanji;
+    kEl.style.fontSize = len <= 1 ? "38px" : len === 2 ? "30px" : len === 3 ? "24px" : "20px";
+
+    const fEl = document.getElementById("mobFuri");
+    const r0 = currentEntry.readings[0] || "";
+    fEl.textContent = SAVE.romajiHint ? `${r0} (${hiraganaToRomaji(r0)})` : r0;
+    fEl.classList.toggle("hidden", !SAVE.furigana);
+
+    const img = document.getElementById("mobPortrait");
+    img.classList.remove("silhouette", "silhouette-shiny");
+    if (!cap && SAVE.silhouetteUntil5) {
+      img.classList.add(currentEntry.shiny ? "silhouette-shiny" : "silhouette");
+    }
+    setPortraitWithFallback(img, currentEntry.dex, currentEntry.shiny, cap ? "Happy" : "Normal");
+    updateMobileStickyTimer();
+  }
+
+  function updateMobileStickyTimer() {
+    if (!currentEntry) return;
+    const prog = getProg(currentEntry.uid);
+    const tTxt = timeMax <= 0 ? "∞" : `${timeLeft.toFixed(1)}s`;
+    document.getElementById("mobMeta").textContent = `⏱️ ${tTxt} · ${prog.count}/5`;
+
+    const fill = document.getElementById("mobTimerFill");
+    if (timeMax <= 0) {
+      fill.style.width = "100%";
+      fill.className = "mob-timer-fill";
+    } else {
+      const pct = Math.max(0, (timeLeft / timeMax) * 100);
+      fill.style.width = pct + "%";
+      fill.className = "mob-timer-fill" + (pct < 28 ? " danger" : pct < 55 ? " warn" : "");
+    }
+  }
+
+  function updateMobileStickyVisibility() {
+    const isSmall = window.innerWidth <= 860 || (window.visualViewport && window.visualViewport.height < 520);
+    const anyModalOpen = Boolean(document.querySelector(".modal-backdrop.open"));
+    const show = !anyModalOpen && Boolean(currentEntry) && ((isSmall && inputFocused) || kanjiOffscreen);
+
+    mobBar.classList.toggle("visible", show);
+    if (show && window.visualViewport) {
+      // Mantiene la barra pegada arriba de la pantalla visible incluso con el teclado de iOS/Android
+      mobBar.style.top = window.visualViewport.offsetTop + "px";
+    } else {
+      mobBar.style.top = "0px";
+    }
+  }
+
+  // Detectar si la tarjeta del Kanji desaparece de la vista
+  const kanjiCardEl = document.getElementById("kanjiCard");
+  if ("IntersectionObserver" in window && kanjiCardEl) {
+    new IntersectionObserver(entries => {
+      kanjiOffscreen = !entries[0].isIntersecting;
+      updateMobileStickyVisibility();
+    }, { threshold: 0.25 }).observe(kanjiCardEl);
+  }
+
+  const ansInp = document.getElementById("answerInput");
+  ansInp.addEventListener("focus", () => {
+    inputFocused = true;
+    syncMobileStickyContent();
+    updateMobileStickyVisibility();
+    if (window.innerWidth <= 860) {
+      setTimeout(() => {
+        ansInp.scrollIntoView({ behavior: "smooth", block: "center" });
+        updateMobileStickyVisibility();
+      }, 260);
+    }
+  });
+  ansInp.addEventListener("blur", () => {
+    inputFocused = false;
+    setTimeout(updateMobileStickyVisibility, 120);
+  });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", updateMobileStickyVisibility);
+    window.visualViewport.addEventListener("scroll", updateMobileStickyVisibility);
+  }
+  window.addEventListener("scroll", updateMobileStickyVisibility, { passive: true });
+
+  // Sincronizar con el motor del juego
+  const _v4StartEncMob = startEncounter;
+  startEncounter = function (specificEntry = null, forceDiscover = false) {
+    _v4StartEncMob(specificEntry, forceDiscover);
+    syncMobileStickyContent();
+    updateMobileStickyVisibility();
+  };
+
+  const _v4UpdateFuriMob = updateFuriganaUI;
+  updateFuriganaUI = function () {
+    _v4UpdateFuriMob();
+    syncMobileStickyContent();
+  };
+
+  const _v4UpdateTimerMob = updateTimerVisual;
+  updateTimerVisual = function () {
+    _v4UpdateTimerMob();
+    if (mobBar.classList.contains("visible")) updateMobileStickyTimer();
+  };
+
+  syncMobileStickyContent();
 })();
