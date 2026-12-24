@@ -7,6 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@500;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#141824">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="POKÉKANJI">
+<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/portrait/0025/Happy.png">
 <style>
 :root {
   --bg-dark: #141824;
@@ -3830,9 +3836,17 @@ requestAnimationFrame(mainRenderLoop);
 startEncounter();
 hydrateFullKanjiDatabase(false);
 </script>
-<script src="pokekanji_expansion.js?v=5"></script>
-<script src="pokekanji_ultimate.js?v=5"></script>
-<script src="pokekanji_tryhard.js?v=4"></script>
+<script src="pokekanji_expansion.js"></script>
+<script src="pokekanji_ultimate.js"></script>
+<script src="pokekanji_tryhard.js?v=1"></script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+</script>
 </body>
 </body>
 </html>
