@@ -1543,4 +1543,188 @@
 
   // Inicializar HUD si ya estábamos en Tryhard
   updateGymLeaderHud();
+  
+  /* -----------------------------------------------------------------------
+     10. DESCARGADOR DE SPRITES OFFLINE EN ⚙️ AJUSTES (PARA MODO AVIÓN)
+     ----------------------------------------------------------------------- */
+  const SPRITE_CACHE_NAME = "pokekanji-sprites-v1";
+  let dlAbort = false;
+  let dlRunning = false;
+
+  async function cacheUrlIfMissing(cache, url) {
+    const existing = await cache.match(url);
+    if (existing) return true;
+    try {
+      const res = await fetch(url, { mode: "cors" });
+      if (res && res.ok) {
+        await cache.put(url, res.clone());
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  async function downloadOnePokemon(cache, dex, shiny, includeAnim) {
+    const d = pad4(dex);
+    // 1. Retrato Normal (con fallback a PokeAPI si no existe en PMDCollab)
+    const pUrl = shiny
+      ? `${PMD_BASE}/portrait/${d}/0000/0001/Normal.png`
+      : `${PMD_BASE}/portrait/${d}/Normal.png`;
+    let gotPortrait = await cacheUrlIfMissing(cache, pUrl);
+    if (!gotPortrait && shiny) {
+      gotPortrait = await cacheUrlIfMissing(cache, `${PMD_BASE}/portrait/${d}/Normal.png`);
+    }
+    if (!gotPortrait) {
+      await cacheUrlIfMissing(cache, getPokeApiSprite(dex, shiny));
+    }
+
+    if (!includeAnim) return;
+
+    // 2. Sprite animado (AnimData.xml + Idle/Walk-Anim.png)
+    const base = shiny ? `${PMD_BASE}/sprite/${d}/0000/0001` : `${PMD_BASE}/sprite/${d}`;
+    const xmlUrl = `${base}/AnimData.xml`;
+    let xmlRes = await cache.match(xmlUrl);
+    if (!xmlRes) {
+      try {
+        const fetched = await fetch(xmlUrl, { mode: "cors" });
+        if (fetched && fetched.ok) {
+          await cache.put(xmlUrl, fetched.clone());
+          xmlRes = fetched;
+        }
+      } catch (e) {}
+    }
+    if (!xmlRes) return;
+
+    try {
+      const text = await xmlRes.text();
+      const doc = new DOMParser().parseFromString(text, "text/xml");
+      const anims = Array.from(doc.querySelectorAll("Anim"));
+      const findA = (n) => anims.find(a => a.querySelector("Name")?.textContent === n);
+      let chosen = findA("Idle") || findA("Walk") || anims[0];
+      if (!chosen) return;
+      const copyOf = chosen.querySelector("CopyOf")?.textContent;
+      if (copyOf) chosen = findA(copyOf) || chosen;
+      const animName = chosen.querySelector("Name")?.textContent || "Idle";
+      await cacheUrlIfMissing(cache, `${base}/${animName}-Anim.png`);
+    } catch (e) {}
+  }
+
+  async function updateSpriteCacheCounter() {
+    const el = document.getElementById("spriteCacheStatus");
+    if (!el || !("caches" in window)) return;
+    try {
+      const c = await caches.open(SPRITE_CACHE_NAME);
+      const keys = await c.keys();
+      el.textContent = `Archivos de sprites guardados offline: ${keys.length}`;
+    } catch (e) {}
+  }
+
+  window.runOfflineSpriteDownload = async function (scope) {
+    if (!("caches" in window)) {
+      alert("Tu navegador no soporta caché offline de sprites.");
+      return;
+    }
+    if (dlRunning) {
+      dlAbort = true;
+      return;
+    }
+
+    // Construir lista única de { dex, shiny }
+    const map = new Map();
+    const addMon = (dex, shiny) => map.set(`${dex}_${shiny ? 1 : 0}`, { dex, shiny: Boolean(shiny) });
+
+    if (scope === "level") {
+      const isComp = SAVE.gameMode === "compound";
+      const lv = isComp ? SAVE.currentCompoundLevel : SAVE.currentLevel;
+      const list = (isComp ? window.COMPOUND_LEVEL_MAP[lv] : LEVEL_MAP[lv]) || [];
+      list.forEach(e => addMon(e.dex, e.shiny));
+      // Incluir también al Compañero Buddy actual
+      if (SAVE.equipped && SAVE.equipped.buddy) {
+        addMon(SAVE.equipped.buddy.dex, SAVE.equipped.buddy.shiny);
+      }
+    } else if (scope === "portraits_all") {
+      for (let d = 1; d <= 1025; d++) addMon(d, false);
+    } else if (scope === "anim_normal") {
+      for (let d = 1; d <= 1025; d++) addMon(d, false);
+    }
+
+    const targets = Array.from(map.values());
+    const includeAnim = scope !== "portraits_all";
+    const statusEl = document.getElementById("spriteCacheStatus");
+    const progBar = document.getElementById("spriteDlFill");
+    const stopBtn = document.getElementById("btnStopSpriteDl");
+
+    dlRunning = true;
+    dlAbort = false;
+    if (stopBtn) stopBtn.style.display = "inline-flex";
+
+    const cache = await caches.open(SPRITE_CACHE_NAME);
+    let done = 0;
+    const concurrency = 8;
+    let cursor = 0;
+
+    async function worker() {
+      while (cursor < targets.length && !dlAbort) {
+        const item = targets[cursor++];
+        await downloadOnePokemon(cache, item.dex, item.shiny, includeAnim);
+        done++;
+        if (done % 3 === 0 || done === targets.length) {
+          const pct = Math.round((done / targets.length) * 100);
+          if (statusEl) statusEl.textContent = `Descargando offline: ${done}/${targets.length} Pokémon (${pct}%)...`;
+          if (progBar) progBar.style.width = pct + "%";
+        }
+      }
+    }
+
+    await Promise.all(Array.from({ length: concurrency }, worker));
+    dlRunning = false;
+    if (stopBtn) stopBtn.style.display = "none";
+
+    if (statusEl) {
+      statusEl.textContent = dlAbort
+        ? `⏸️ Descarga pausada (${done}/${targets.length} guardados; puedes reanudar cuando quieras).`
+        : `✅ ¡Listo! ${targets.length} Pokémon guardados para jugar sin conexión.`;
+    }
+    setTimeout(updateSpriteCacheCounter, 1800);
+  };
+
+  window.clearOfflineSpriteCache = async function () {
+    if (!confirm("¿Borrar los sprites descargados para modo offline?")) return;
+    await caches.delete(SPRITE_CACHE_NAME);
+    updateSpriteCacheCounter();
+    const progBar = document.getElementById("spriteDlFill");
+    if (progBar) progBar.style.width = "0%";
+  };
+
+  // Inyectar el panel en ⚙️ AJUSTES
+  const settingsBodySp = document.querySelector("#settingsModal .modal-body");
+  if (settingsBodySp && !document.getElementById("spriteCacheRow")) {
+    const row = document.createElement("div");
+    row.id = "spriteCacheRow";
+    row.className = "setting-row";
+    row.style.cssText = "flex-direction:column;align-items:stretch;";
+    row.innerHTML = `
+      <div>
+        <strong>📦 Sprites de Pokémon sin conexión (Offline)</strong><br>
+        <small id="spriteCacheStatus" style="color:var(--accent-blue)">Comprobando caché...</small>
+      </div>
+      <div class="mini-bar" style="margin:6px 0;"><div class="mini-bar-fill" id="spriteDlFill" style="width:0%"></div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn btn-green" onclick="runOfflineSpriteDownload('level')">📥 NIVEL ACTUAL (~2MB)</button>
+        <button class="btn btn-blue" onclick="runOfflineSpriteDownload('portraits_all')">📥 1025 RETRATOS (~3MB)</button>
+        <button class="btn btn-purple" onclick="runOfflineSpriteDownload('anim_normal')">📥 TODOS ANIMADOS (~15MB)</button>
+        <button class="btn btn-red" id="btnStopSpriteDl" style="display:none;" onclick="runOfflineSpriteDownload('stop')">⏹️ PARAR</button>
+        <button class="btn btn-dark" onclick="clearOfflineSpriteCache()">🗑️</button>
+      </div>
+    `;
+    const refRow = settingsBodySp.querySelector("#dictCacheInfo")?.closest(".setting-row");
+    if (refRow) refRow.after(row);
+    else settingsBodySp.appendChild(row);
+  }
+
+  const _prevOpenSetSp = openSettingsModal;
+  openSettingsModal = function () {
+    _prevOpenSetSp();
+    updateSpriteCacheCounter();
+  };
 })();
