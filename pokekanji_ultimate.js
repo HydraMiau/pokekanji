@@ -1462,4 +1462,26 @@
     _v4StartMobStable(specificEntry, forceDiscover);
     syncKanjiSize();
   };
+  
+  
+  /* -----------------------------------------------------------------------
+     13. TEMPORIZADOR SOLO ACTIVO CUANDO ESTÁS EN EL CUADRO DE TEXTO (PC + MÓVIL)
+     ----------------------------------------------------------------------- */
+  const _origUpdateTimerFocus = updateTimer;
+  updateTimer = function (dt) {
+    if (isPaused || isAnimating || !currentEntry) return;
+
+    const inInput = document.activeElement === document.getElementById("answerInput");
+    const lbl = document.getElementById("timerLabel");
+
+    if (!inInput) {
+      if (timeMax > 0 && lbl) {
+        const waitTxt = `⏸️ ${timeLeft.toFixed(1)}s`;
+        if (lbl.textContent !== waitTxt) lbl.textContent = waitTxt;
+      }
+      return;
+    }
+
+    _origUpdateTimerFocus(dt);
+  };
 })();
