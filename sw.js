@@ -1,4 +1,4 @@
-const CACHE_NAME = "pokekanji-offline-v1";
+const CACHE_NAME = "pokekanji-offline-v2";
 const CORE_FILES = [
   "./",
   "./index.html",
