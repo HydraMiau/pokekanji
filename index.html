@@ -1,0 +1,3837 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POKÉKANJI — Expedición Kanji-Dex Completa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@500;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-dark: #141824;
+  --panel-top: #25304d;
+  --panel-bot: #192136;
+  --panel-inner: #121726;
+  --border-gold: #f5c542;
+  --border-cream: #f8f1d4;
+  --accent-red: #ef476f;
+  --accent-green: #06d6a0;
+  --accent-blue: #4cc9f0;
+  --accent-yellow: #ffd166;
+  --accent-purple: #c77dff;
+  --text-main: #fffdf5;
+  --text-muted: #a9b4d0;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-jp: 'DotGothic16', sans-serif;
+  --font-kanji: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
+  --font-body: 'VT323', monospace;
+}
+
+/* Switchable Kanji Font */
+body.kanji-pixel {
+  --font-kanji: 'DotGothic16', sans-serif;
+}
+
+/* 7 UNLOCKABLE VISUAL THEMES */
+body[data-theme="emerald"] {
+  --bg-dark: #0c1f18;
+  --panel-top: #1b4332;
+  --panel-bot: #122e23;
+  --panel-inner: #0a1c15;
+  --border-cream: #d8f3dc;
+  --accent-blue: #52b788;
+  --accent-green: #74c69d;
+  --accent-yellow: #ffe066;
+  --text-muted: #95d5b2;
+}
+body[data-theme="ruby"] {
+  --bg-dark: #210e14;
+  --panel-top: #4a1c28;
+  --panel-bot: #2e1119;
+  --panel-inner: #1a090e;
+  --border-cream: #ffd6cc;
+  --accent-blue: #ff8fa3;
+  --accent-green: #ffb703;
+  --accent-yellow: #ffd166;
+  --text-muted: #e0a6b3;
+}
+body[data-theme="gameboy"] {
+  --bg-dark: #0f380f;
+  --panel-top: #306230;
+  --panel-bot: #1f471f;
+  --panel-inner: #0f380f;
+  --border-cream: #9bbc0f;
+  --border-gold: #9bbc0f;
+  --accent-red: #8bac0f;
+  --accent-green: #9bbc0f;
+  --accent-blue: #8bac0f;
+  --accent-yellow: #9bbc0f;
+  --accent-purple: #8bac0f;
+  --text-main: #9bbc0f;
+  --text-muted: #8bac0f;
+}
+body[data-theme="umbreon"] {
+  --bg-dark: #0a0c14;
+  --panel-top: #1a1f33;
+  --panel-bot: #111422;
+  --panel-inner: #080a12;
+  --border-cream: #ffd166;
+  --border-gold: #ffea00;
+  --accent-blue: #00f5d4;
+  --accent-yellow: #ffd166;
+  --text-muted: #8e9cc4;
+}
+body[data-theme="sakura"] {
+  --bg-dark: #231326;
+  --panel-top: #45244a;
+  --panel-bot: #2d1730;
+  --panel-inner: #1b0d1e;
+  --border-cream: #ffe5ec;
+  --accent-blue: #ff9ebb;
+  --accent-green: #80ed99;
+  --accent-yellow: #ffe66d;
+  --text-muted: #dfbad9;
+}
+body[data-theme="arceus"] {
+  --bg-dark: #191729;
+  --panel-top: #383354;
+  --panel-bot: #242038;
+  --panel-inner: #141224;
+  --border-cream: #fff8d6;
+  --border-gold: #ffe066;
+  --accent-blue: #a0e7e5;
+  --accent-green: #b4f8c8;
+  --accent-yellow: #ffe066;
+  --text-muted: #cfc8eb;
+}
+
+* { box-sizing: border-box; user-select: none; }
+input, textarea { user-select: text; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  transition: background 0.3s, color 0.3s;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(76, 201, 240, 0.08), transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(245, 197, 66, 0.08), transparent 40%);
+}
+
+canvas, img.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* PMD Style Double Pixel Box */
+.pmd-box {
+  background: linear-gradient(180deg, var(--panel-top) 0%, var(--panel-bot) 100%);
+  border: 4px solid var(--border-cream);
+  box-shadow:
+    inset 0 0 0 3px var(--panel-inner),
+    0 6px 0 rgba(0, 0, 0, 0.45);
+  border-radius: 6px;
+}
+
+.pmd-box-gold {
+  background: linear-gradient(180deg, #32294a 0%, #1d1730 100%);
+  border: 4px solid var(--border-gold);
+  box-shadow:
+    inset 0 0 0 3px #161026,
+    0 6px 0 rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(245, 197, 66, 0.25);
+  border-radius: 6px;
+}
+
+/* 8 POKEBALL STYLES (shared by icon, thrown ball & mastery pips) */
+.ball-style {
+  border-radius: 50%;
+  border: 3px solid #111;
+  position: relative;
+  background: linear-gradient(180deg, #ef476f 0% 45%, #111 45% 55%, #fff 55% 100%);
+}
+.ball-style::after {
+  content: '';
+  position: absolute;
+  width: 30%; height: 30%;
+  background: #fff;
+  border: 2px solid #111;
+  border-radius: 50%;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.ball-great {
+  background:
+    radial-gradient(circle at 22% 24%, #ef476f 0 18%, transparent 19%),
+    radial-gradient(circle at 78% 24%, #ef476f 0 18%, transparent 19%),
+    linear-gradient(180deg, #2b82e3 0% 45%, #111 45% 55%, #fff 55% 100%);
+}
+.ball-ultra {
+  background:
+    linear-gradient(90deg, transparent 36%, #ffd166 36% 64%, transparent 64%),
+    linear-gradient(180deg, #2b2d42 0% 45%, #111 45% 55%, #fff 55% 100%);
+}
+.ball-premier {
+  background: linear-gradient(180deg, #ffffff 0% 44%, #ef476f 44% 56%, #f0f0f0 56% 100%);
+}
+.ball-premier::after { border-color: #ef476f; }
+.ball-love {
+  background:
+    radial-gradient(circle at 50% 25%, #fff0f5 0 22%, transparent 23%),
+    linear-gradient(180deg, #ff70a6 0% 45%, #111 45% 55%, #ffe5ec 55% 100%);
+}
+.ball-dusk {
+  background:
+    radial-gradient(circle at 50% 24%, #111 0 20%, transparent 21%),
+    linear-gradient(180deg, #1b7a43 0% 45%, #ef476f 45% 55%, #183a28 55% 100%);
+}
+.ball-luxury {
+  background: linear-gradient(180deg, #1e1e26 0% 38%, #ffd166 38% 46%, #ef476f 46% 54%, #ffd166 54% 62%, #1e1e26 62% 100%);
+}
+.ball-luxury::after { background: #ffd166; }
+.ball-master {
+  background:
+    radial-gradient(circle at 22% 24%, #ff5da2 0 18%, transparent 19%),
+    radial-gradient(circle at 78% 24%, #ff5da2 0 18%, transparent 19%),
+    linear-gradient(180deg, #7b2cbf 0% 45%, #111 45% 55%, #f8f9fa 55% 100%);
+  box-shadow: 0 0 10px rgba(199, 125, 255, 0.85);
+}
+.ball-master::after { background: #ffd166; }
+
+/* Top HUD */
+.top-bar {
+  width: 100%;
+  max-width: 1020px;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pokeball-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+}
+.brand-title {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  color: var(--accent-yellow);
+  text-shadow: 3px 3px 0 #111;
+  letter-spacing: 1px;
+}
+
+.stats-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.stat-pill {
+  background: var(--panel-inner);
+  border: 2px solid #48567a;
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-main);
+}
+.stat-pill span.val { color: var(--accent-green); }
+.stat-pill.coins span.val { color: var(--accent-yellow); }
+.stat-pill.streak span.val { color: var(--accent-yellow); }
+.combo-badge {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  border: 2px solid #111;
+  background: #3b4563;
+  color: #fff;
+  transition: transform 0.15s, background 0.2s;
+}
+.combo-badge.x2 { background: #4cc9f0; color: #051c26; }
+.combo-badge.x3 { background: #c77dff; color: #190629; }
+.combo-badge.x5 {
+  background: linear-gradient(135deg, #ffd166, #ff595e, #c77dff);
+  color: #fff;
+  text-shadow: 1px 1px 0 #111;
+  animation: shinyPulse 1.1s infinite;
+}
+
+.nav-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Pixel Buttons */
+.btn {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  padding: 8px 10px;
+  border: 3px solid #111;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #111;
+  background: var(--border-cream);
+  box-shadow: inset -3px -3px 0 rgba(0,0,0,0.2), 0 4px 0 #111;
+  transition: transform 0.08s, filter 0.1s;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.btn:active { transform: translateY(3px); box-shadow: inset 2px 2px 0 rgba(0,0,0,0.2), 0 1px 0 #111; }
+.btn-primary { background: var(--accent-yellow); color: #111; }
+.btn-green { background: var(--accent-green); color: #0a2018; }
+.btn-blue { background: var(--accent-blue); color: #081d29; }
+.btn-red { background: var(--accent-red); color: #fff; }
+.btn-purple { background: var(--accent-purple); color: #190826; }
+.btn-dark { background: #313e63; color: #fff; border-color: #6b7ba6; }
+.btn-toggle.active { background: var(--accent-green); color: #08241b; border-color: #111; }
+.btn-toggle.inactive { background: #2c3550; color: #9aa7c7; border-color: #4f5e87; }
+
+/* Main Game Container */
+.game-shell {
+  width: 100%;
+  max-width: 1020px;
+  padding: 0 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  flex: 1;
+}
+
+/* Sync Status Banner (subtle) */
+.sync-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 17px;
+  background: var(--panel-inner);
+  border: 2px solid #3c4b75;
+  border-radius: 6px;
+  color: var(--text-muted);
+}
+.sync-strip strong { color: var(--accent-blue); }
+.sync-strip.ready strong { color: var(--accent-green); }
+
+/* Level Header Strip */
+.level-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  gap: 10px;
+}
+.level-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.level-badge {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  padding: 6px 10px;
+  background: var(--accent-blue);
+  color: #081b26;
+  border: 2px solid #111;
+  border-radius: 4px;
+}
+.level-badge.shiny {
+  background: linear-gradient(135deg, #ffd166, #ff9f1c, #fff3b0);
+  color: #241400;
+  animation: shinyPulse 2s infinite;
+}
+.level-name {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: #fff;
+  text-shadow: 2px 2px 0 #111;
+}
+.level-sub {
+  font-size: 19px;
+  color: var(--accent-yellow);
+}
+
+.quick-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* Battle Arena */
+.arena-wrapper {
+  position: relative;
+  width: 100%;
+  height: 395px;
+  overflow: hidden;
+  border: 4px solid var(--border-cream);
+  border-radius: 8px;
+  box-shadow: 0 8px 0 rgba(0,0,0,0.45);
+  background: #1a233a;
+}
+.arena-wrapper.shiny-arena {
+  border-color: var(--border-gold);
+  box-shadow: 0 8px 0 rgba(0,0,0,0.5), 0 0 25px rgba(245,197,66,0.28);
+}
+
+#bgCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Timer bar inside top of arena */
+.timer-container {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.timer-label {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  background: rgba(15, 20, 35, 0.88);
+  padding: 6px 8px;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.timer-track {
+  flex: 1;
+  height: 18px;
+  background: rgba(15, 20, 35, 0.85);
+  border: 3px solid #fff;
+  border-radius: 4px;
+  overflow: hidden;
+  padding: 2px;
+  position: relative;
+}
+.timer-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #06d6a0, #4cc9f0);
+  transition: width 0.1s linear, background 0.3s;
+}
+.timer-fill.warn { background: linear-gradient(90deg, #ffd166, #ff9f1c); }
+.timer-fill.danger { background: linear-gradient(90deg, #ef476f, #ff0054); }
+
+.crit-indicator {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 5px 7px;
+  border-radius: 4px;
+  border: 2px solid #ffd166;
+  background: rgba(255, 209, 102, 0.2);
+  color: #ffd166;
+  white-space: nowrap;
+  transition: opacity 0.25s;
+}
+.crit-indicator.expired { opacity: 0.25; border-color: #666; color: #888; }
+
+/* Kanji Floating Card above Pokemon */
+.kanji-stage {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.kanji-card {
+  background: rgba(18, 24, 42, 0.93);
+  border: 4px solid var(--border-cream);
+  border-radius: 8px;
+  padding: 8px 26px 10px;
+  min-width: 155px;
+  text-align: center;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.45);
+  position: relative;
+}
+.kanji-card.shiny {
+  border-color: var(--border-gold);
+  box-shadow: 0 6px 0 rgba(0,0,0,0.5), 0 0 18px rgba(255,209,102,0.4);
+}
+.kanji-furigana {
+  font-family: var(--font-kanji);
+  font-size: 20px;
+  color: var(--accent-yellow);
+  min-height: 24px;
+  letter-spacing: 2px;
+  text-shadow: 2px 2px 0 #000;
+  transition: opacity 0.2s;
+}
+.kanji-furigana.hidden { opacity: 0; visibility: hidden; }
+.kanji-char {
+  font-family: var(--font-kanji);
+  font-weight: 700;
+  font-size: 72px;
+  line-height: 1.08;
+  color: #ffffff;
+  text-shadow: 4px 4px 0 #0b0f1c;
+}
+.kanji-romaji-hint {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--accent-blue);
+  margin-top: 2px;
+  min-height: 12px;
+}
+
+/* Pokemon Sprite Stage */
+.pokemon-stage {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sprite-holder {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ground-shadow {
+  position: absolute;
+  bottom: 10px;
+  width: 92px;
+  height: 22px;
+  background: rgba(0, 0, 0, 0.42);
+  border-radius: 50%;
+  z-index: 1;
+}
+#spriteCanvas, #spriteFallbackImg {
+  position: relative;
+  z-index: 2;
+  max-width: 132px;
+  max-height: 132px;
+  transition: filter 0.35s ease, transform 0.2s;
+}
+#spriteFallbackImg {
+  width: 108px;
+  height: 108px;
+  object-fit: contain;
+  display: none;
+  animation: pixelBob 0.7s steps(2) infinite;
+}
+
+.silhouette {
+  filter: brightness(0) drop-shadow(0 0 6px rgba(76, 201, 240, 0.75)) !important;
+}
+.silhouette-shiny {
+  filter: brightness(0) drop-shadow(0 0 8px rgba(255, 209, 102, 0.95)) !important;
+}
+.shiny-tint {
+  filter: hue-rotate(38deg) saturate(1.4) drop-shadow(0 0 8px rgba(255, 215, 0, 0.9));
+}
+
+/* Mastery Pips & Pokemon Nameplate */
+.poke-plate {
+  margin-top: -2px;
+  background: rgba(15, 20, 36, 0.92);
+  border: 2px solid var(--border-cream);
+  border-radius: 20px;
+  padding: 4px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 6;
+}
+.poke-name {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: #fff;
+}
+.mastery-pips {
+  display: flex;
+  gap: 5px;
+}
+.pip {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #111;
+  background: #3b4563;
+  position: relative;
+}
+.pip.filled, .pip.mastered { border-width: 2px; }
+.pip.mastered { box-shadow: 0 0 8px rgba(255, 209, 102, 0.95); }
+
+/* Wild Portrait Corner (Bottom Left) */
+.portrait-widget {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.portrait-tag {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  background: rgba(12, 16, 30, 0.85);
+  color: var(--text-muted);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.pmd-portrait-frame {
+  width: 72px;
+  height: 72px;
+  background: #141a2b;
+  border: 3px solid var(--border-cream);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pmd-portrait-frame.shiny { border-color: var(--border-gold); }
+.pmd-portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* BUDDY POKEMON WIDGET (Bottom Right) */
+.buddy-widget {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  cursor: pointer;
+}
+.buddy-bubble {
+  background: rgba(18, 24, 42, 0.94);
+  border: 2px solid var(--accent-yellow);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 16px;
+  color: #fff;
+  max-width: 165px;
+  text-align: center;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.45);
+  transition: transform 0.15s;
+}
+.buddy-frame-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.buddy-frame {
+  width: 72px;
+  height: 72px;
+  background: #141a2b;
+  border: 3px solid var(--accent-green);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.5);
+}
+.buddy-frame.shiny { border-color: var(--border-gold); box-shadow: 0 0 12px rgba(255,209,102,0.5); }
+.buddy-frame img { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+
+/* Pokeball Throwing FX */
+.thrown-ball {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  z-index: 20;
+  pointer-events: none;
+  display: none;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%);
+}
+
+/* Floating feedback text */
+.float-msg {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  text-shadow: 3px 3px 0 #111;
+  z-index: 25;
+  pointer-events: none;
+  animation: floatUp 1.25s ease-out forwards;
+  white-space: nowrap;
+}
+
+/* Particle fx */
+.fx-particle {
+  position: absolute;
+  z-index: 24;
+  pointer-events: none;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* Input Command Box */
+.command-panel {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dialogue-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dialogue-text {
+  font-size: 22px;
+  color: var(--border-cream);
+  text-shadow: 2px 2px 0 #0d1220;
+  min-height: 28px;
+  flex: 1;
+}
+.dialogue-text.good { color: var(--accent-green); }
+.dialogue-text.bad { color: var(--accent-red); }
+.dialogue-text.gold { color: var(--accent-yellow); }
+
+.input-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.answer-wrap {
+  flex: 1;
+  min-width: 220px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+#answerInput {
+  width: 100%;
+  font-family: var(--font-kanji);
+  font-size: 24px;
+  padding: 10px 14px;
+  background: var(--panel-inner);
+  color: #fff;
+  border: 3px solid var(--accent-blue);
+  border-radius: 6px;
+  outline: none;
+  box-shadow: inset 0 3px 6px rgba(0,0,0,0.6);
+}
+#answerInput:focus {
+  border-color: var(--accent-yellow);
+  box-shadow: 0 0 12px rgba(255, 209, 102, 0.35), inset 0 3px 6px rgba(0,0,0,0.6);
+}
+.kana-preview {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-kanji);
+  font-size: 22px;
+  color: var(--accent-yellow);
+  pointer-events: none;
+}
+
+.controls-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 18px;
+  color: var(--text-muted);
+}
+
+/* ACHIEVEMENT RETRO TOAST */
+.ach-toast {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 300;
+  max-width: 340px;
+  padding: 12px 16px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  animation: toastSlide 0.35s ease-out;
+}
+.ach-toast.show { display: flex; }
+.ach-toast-icon { font-size: 32px; flex-shrink: 0; }
+.ach-toast-title {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--accent-yellow);
+  margin-bottom: 4px;
+}
+.ach-toast-sub { font-size: 18px; color: #fff; line-height: 1.15; }
+
+/* MODALS */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 10, 20, 0.85);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+
+.modal-card {
+  width: 100%;
+  max-width: 820px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: popIn 0.2s ease-out;
+}
+.modal-card.compact { max-width: 540px; }
+
+.modal-header {
+  padding: 13px 18px;
+  background: var(--panel-inner);
+  border-bottom: 3px solid var(--border-cream);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.modal-title {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--accent-yellow);
+  text-shadow: 2px 2px 0 #000;
+}
+.modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Discovery Modal */
+.discovery-content {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.discovery-badge {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  background: var(--accent-purple);
+  color: #160524;
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 2px solid #111;
+}
+.discovery-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.discovery-kanji-box {
+  background: #101626;
+  border: 4px solid var(--accent-yellow);
+  border-radius: 8px;
+  padding: 12px 28px;
+}
+.discovery-kanji {
+  font-family: var(--font-kanji);
+  font-weight: 700;
+  font-size: 86px;
+  line-height: 1.05;
+  color: #fff;
+}
+.discovery-reading {
+  font-family: var(--font-kanji);
+  font-size: 24px;
+  color: var(--accent-yellow);
+  margin-top: 6px;
+}
+.discovery-romaji {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--accent-blue);
+  margin-top: 4px;
+}
+.discovery-meaning {
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  color: var(--accent-green);
+  text-shadow: 2px 2px 0 #000;
+  margin: 4px 0;
+}
+.discovery-synonyms { font-size: 20px; color: var(--text-muted); }
+
+/* Levels Grid */
+.levels-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 12px;
+}
+.level-card {
+  background: var(--panel-inner);
+  border: 3px solid #4c5d8a;
+  border-radius: 6px;
+  padding: 12px;
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.level-card:hover { transform: translateY(-3px); border-color: var(--accent-blue); }
+.level-card.active { border-color: var(--accent-green); }
+.level-card.shiny-card { border-color: #a6822d; background: #261e38; }
+.level-card.shiny-card:hover, .level-card.shiny-card.active { border-color: var(--border-gold); }
+.level-card-top {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-pixel); font-size: 10px;
+}
+.level-card-title { font-family: var(--font-pixel); font-size: 11px; color: #fff; }
+.level-card-meta { font-size: 18px; color: var(--text-muted); }
+.mini-bar {
+  height: 10px; background: #0d1221; border: 2px solid #425075; border-radius: 3px; overflow: hidden;
+}
+.mini-bar-fill { height: 100%; background: var(--accent-green); }
+.shiny-card .mini-bar-fill { background: var(--accent-yellow); }
+
+/* Shop & Wardrobe Grid */
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 12px;
+}
+.shop-card {
+  background: var(--panel-inner);
+  border: 3px solid #465580;
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.shop-card.owned { border-color: var(--accent-blue); }
+.shop-card.equipped { border-color: var(--accent-green); box-shadow: 0 0 12px rgba(6,214,160,0.3); }
+.shop-preview {
+  width: 54px; height: 54px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+}
+.theme-swatch {
+  width: 54px; height: 42px;
+  border-radius: 6px;
+  border: 3px solid #fff;
+  display: flex; overflow: hidden;
+}
+.theme-swatch div { flex: 1; }
+.shop-name { font-family: var(--font-pixel); font-size: 9px; color: #fff; line-height: 1.4; }
+.shop-desc { font-size: 17px; color: var(--text-muted); line-height: 1.1; flex: 1; }
+
+/* Achievements Grid */
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 10px;
+}
+.ach-card {
+  background: var(--panel-inner);
+  border: 3px solid #3c4a70;
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  opacity: 0.65;
+}
+.ach-card.unlocked {
+  opacity: 1;
+  border-color: var(--border-gold);
+  background: linear-gradient(180deg, rgba(245,197,66,0.12), rgba(18,23,38,0.9));
+}
+.ach-icon { font-size: 30px; flex-shrink: 0; }
+.ach-name { font-family: var(--font-pixel); font-size: 9px; color: var(--accent-yellow); margin-bottom: 3px; }
+.ach-desc { font-size: 17px; color: #dce4fa; line-height: 1.1; }
+.ach-rew { font-size: 16px; color: var(--accent-green); margin-top: 3px; }
+
+/* Pokedex Grid */
+.dex-filters {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center;
+}
+.dex-filters select, .dex-filters input {
+  font-family: var(--font-body); font-size: 20px; padding: 6px 10px;
+  background: var(--panel-inner); color: #fff; border: 2px solid #596c9e; border-radius: 4px;
+}
+.dex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 10px;
+}
+.dex-cell {
+  background: var(--panel-inner);
+  border: 3px solid #3c4a70;
+  border-radius: 6px;
+  padding: 8px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.12s;
+}
+.dex-cell:hover { transform: translateY(-2px); border-color: var(--accent-blue); }
+.dex-cell.captured { border-color: var(--accent-green); }
+.dex-cell.captured.shiny { border-color: var(--border-gold); background: #2c213d; }
+.dex-cell.unseen { opacity: 0.55; cursor: default; }
+.dex-cell-num {
+  font-family: var(--font-pixel); font-size: 8px; color: var(--text-muted);
+  display: flex; justify-content: space-between;
+}
+.dex-cell-img { width: 54px; height: 54px; margin: 4px auto; display: block; }
+.dex-cell-kanji { font-family: var(--font-kanji); font-weight: 700; font-size: 32px; line-height: 1.1; color: #fff; }
+.dex-cell-es { font-size: 17px; color: var(--accent-yellow); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dex-pips { display: flex; justify-content: center; gap: 3px; margin-top: 4px; }
+.dex-pip { width: 8px; height: 8px; border-radius: 50%; background: #364161; }
+.dex-pip.on { background: var(--accent-red); }
+.dex-pip.done { background: var(--accent-green); }
+.shiny .dex-pip.done { background: var(--accent-yellow); }
+
+.dex-detail-box {
+  background: var(--panel-inner);
+  border: 3px solid var(--accent-yellow);
+  border-radius: 6px;
+  padding: 14px;
+  margin-bottom: 14px;
+  display: none;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.dex-detail-box.open { display: flex; }
+
+/* Settings sections */
+.setting-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 2px dashed #313d61; gap: 12px; flex-wrap: wrap;
+}
+.setting-row select {
+  font-family: var(--font-body); font-size: 20px; padding: 5px 10px;
+  background: var(--panel-inner); color: #fff; border: 2px solid var(--accent-blue); border-radius: 4px;
+}
+
+footer.credits {
+  width: 100%; max-width: 1020px; text-align: center; padding: 8px 14px 16px;
+  font-size: 16px; color: var(--text-muted);
+}
+footer.credits a { color: var(--accent-blue); text-decoration: none; }
+
+/* ANIMATIONS */
+@keyframes pixelBob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+@keyframes shakeHard {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px) rotate(-4deg); }
+  40% { transform: translateX(10px) rotate(4deg); }
+  60% { transform: translateX(-8px) rotate(-2deg); }
+  80% { transform: translateX(8px) rotate(2deg); }
+}
+@keyframes screenShake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-5px, 3px); }
+  50% { transform: translate(5px, -3px); }
+  75% { transform: translate(-4px, -2px); }
+}
+@keyframes hitFlash { 0%, 100% { opacity: 1; } 25%, 75% { opacity: 0.25; } }
+@keyframes ballWobble {
+  0%, 100% { transform: translateX(-50%) rotate(0deg); }
+  25% { transform: translateX(-58%) rotate(-22deg); }
+  75% { transform: translateX(-42%) rotate(22deg); }
+}
+@keyframes floatUp {
+  0% { opacity: 1; transform: translate(-50%, -20%); }
+  100% { opacity: 0; transform: translate(-50%, -145%); }
+}
+@keyframes popIn { 0% { opacity: 0; transform: scale(0.92); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes toastSlide { 0% { opacity: 0; transform: translateX(40px); } 100% { opacity: 1; transform: translateX(0); } }
+@keyframes shinyPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
+
+.anim-shake { animation: shakeHard 0.42s ease-in-out !important; }
+.anim-hit { animation: hitFlash 0.35s steps(2) 2 !important; }
+.anim-screen-shake { animation: screenShake 0.28s ease-in-out; }
+.anim-wobble { animation: ballWobble 0.45s ease-in-out 3; }
+
+@media (max-width: 680px) {
+  .arena-wrapper { height: 355px; }
+  .kanji-char { font-size: 56px; }
+  .portrait-widget { display: none; }
+  .buddy-bubble { display: none; }
+  .brand-title { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- RETRO ACHIEVEMENT TOAST -->
+<div class="pmd-box-gold ach-toast" id="achToast">
+  <div class="ach-toast-icon" id="achToastIcon">🏆</div>
+  <div>
+    <div class="ach-toast-title" id="achToastTitle">¡LOGRO DESBLOQUEADO!</div>
+    <div class="ach-toast-sub" id="achToastSub">Primer Paso · +50🪙</div>
+  </div>
+</div>
+
+<!-- TOP HUD -->
+<header class="top-bar">
+  <div class="brand">
+    <div class="pokeball-icon ball-style" id="headerBallIcon"></div>
+    <div>
+      <div class="brand-title">POKÉKANJI</div>
+      <div style="font-size:15px;color:var(--text-muted);line-height:1;">Kanji-Dex Completa (N5→N1 / Jōyō)</div>
+    </div>
+  </div>
+
+  <div class="stats-pills">
+    <div class="stat-pill">CAP: <span class="val" id="statCaptured">0</span>/<span id="statTotal">720</span></div>
+    <div class="stat-pill coins">🪙 <span class="val" id="statCoins">0</span></div>
+    <div class="stat-pill streak">🔥 <span class="val" id="statStreak">0</span></div>
+    <span class="combo-badge" id="comboBadge">x1</span>
+    <div class="stat-pill">NV.<span class="val" id="statTrainerLv">1</span></div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-primary" onclick="openLevelsModal()">🗺️ NIVELES</button>
+    <button class="btn btn-blue" onclick="openDexModal()">📖 DEX</button>
+    <button class="btn btn-purple" onclick="openShopModal()">🎨 TIENDA</button>
+    <button class="btn btn-green" onclick="openAchievementsModal()">🏆 <span id="statAchCount">0</span>/18</button>
+    <button class="btn btn-dark" onclick="openSettingsModal()">⚙️</button>
+  </div>
+</header>
+
+<!-- MAIN GAME -->
+<main class="game-shell">
+
+  <!-- Full JLPT/Joyo Dictionary Sync Strip -->
+  <div class="sync-strip" id="syncStrip">
+    <div id="syncStatusText">📚 Cargados <strong>720</strong> Kanjis base · Sincronizando base completa JLPT N5–N1 / Jōyō (2.136 Kanjis)...</div>
+    <div id="critRecordText">⚡ Críticos: 0 · Mejor racha: 0</div>
+  </div>
+
+  <!-- Level Info & Quick Toggles -->
+  <section class="pmd-box level-strip" id="levelStrip">
+    <div class="level-info">
+      <span class="level-badge" id="levelBadge">NV. 1</span>
+      <div>
+        <div class="level-name" id="levelName">GEN 1: KANTO</div>
+        <div class="level-sub" id="levelSub">JLPT N5 Básico — Números y Naturaleza (0/40)</div>
+      </div>
+    </div>
+    <div class="quick-toggles">
+      <button class="btn btn-toggle active" id="btnFurigana" onclick="toggleFurigana()" title="Atajo: tecla TAB">あ FURIGANA: ON</button>
+      <button class="btn btn-purple" id="btnInputMode" onclick="toggleInputMode()">🇪🇸 ESPAÑOL</button>
+      <button class="btn btn-dark" id="btnSound" onclick="toggleSound()">🔊</button>
+    </div>
+  </section>
+
+  <!-- Pixel Art Battle Arena -->
+  <section class="arena-wrapper" id="arenaWrapper">
+    <canvas id="bgCanvas" width="240" height="100"></canvas>
+
+    <!-- Timer HUD -->
+    <div class="timer-container">
+      <div class="timer-label" id="timerLabel">⏱️ 12.0s</div>
+      <div class="timer-track">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+      <div class="crit-indicator" id="critIndicator" title="Responde en menos de 3.5s para Golpe Crítico">⚡ CRÍTICO</div>
+      <button class="btn btn-dark" style="padding:5px 8px;font-size:9px;" id="btnPause" onclick="togglePause()">⏸️</button>
+    </div>
+
+    <!-- Kanji Floating Card -->
+    <div class="kanji-stage">
+      <div class="kanji-card" id="kanjiCard">
+        <div class="kanji-furigana" id="kanjiFurigana">いち</div>
+        <div class="kanji-char" id="kanjiChar">一</div>
+        <div class="kanji-romaji-hint" id="kanjiRomajiHint"></div>
+      </div>
+    </div>
+
+    <!-- Wild Pokemon PMD Portrait (Bottom Left) -->
+    <div class="portrait-widget">
+      <div class="pmd-portrait-frame" id="portraitFrame">
+        <img id="battlePortrait" class="pixel-art" alt="Retrato PMD">
+      </div>
+      <div class="portrait-tag">SALVAJE</div>
+    </div>
+
+    <!-- Buddy Pokemon PMD Companion (Bottom Right) -->
+    <div class="buddy-widget" id="buddyWidget" onclick="pokeBuddy()" title="Haz clic para saludar a tu Compañero (cámbialo en 🎨 TIENDA)">
+      <div class="buddy-bubble" id="buddyBubble">¡Vamos a aprender!</div>
+      <div class="buddy-frame-wrap">
+        <div class="buddy-frame" id="buddyFrame">
+          <img id="buddyPortrait" class="pixel-art" alt="Compañero Pokémon">
+        </div>
+        <div class="portrait-tag" id="buddyNameTag">🐾 PIKACHU</div>
+      </div>
+    </div>
+
+    <!-- Animated Pokemon Sprite -->
+    <div class="pokemon-stage">
+      <div class="sprite-holder" id="spriteHolder">
+        <div class="ground-shadow"></div>
+        <canvas id="spriteCanvas" width="128" height="128"></canvas>
+        <img id="spriteFallbackImg" class="pixel-art" alt="Pokémon">
+      </div>
+      <div class="poke-plate">
+        <span class="poke-name" id="pokeName">???</span>
+        <div class="mastery-pips" id="masteryPips"></div>
+      </div>
+    </div>
+
+    <!-- Pokeball Animation Element -->
+    <div class="thrown-ball ball-style" id="thrownBall"></div>
+  </section>
+
+  <!-- PMD Command & Input Box -->
+  <section class="pmd-box command-panel">
+    <div class="dialogue-row">
+      <div class="dialogue-text" id="dialogueText">¡Un Pokémon salvaje apareció! Escribe el significado del Kanji para lanzarle una Poké Ball.</div>
+      <div style="display:flex;gap:7px;">
+        <button class="btn btn-green" style="font-size:9px;padding:6px 9px;" onclick="forceNewKanji()" title="Descubrir un nuevo Kanji de este nivel">✨ NUEVO</button>
+        <button class="btn btn-dark" style="font-size:9px;padding:6px 9px;" onclick="skipEncounter()">💨 SALTAR</button>
+      </div>
+    </div>
+
+    <div class="input-row">
+      <div class="answer-wrap">
+        <input type="text" id="answerInput" autocomplete="off" spellcheck="false" placeholder="Escribe el significado en español y pulsa ENTER...">
+        <span class="kana-preview" id="kanaPreview"></span>
+      </div>
+      <button class="btn btn-primary" style="font-size:11px;padding:12px 18px;" onclick="submitAnswer()">🔴 CAPTURAR</button>
+    </div>
+
+    <div class="controls-footer">
+      <div>💡 <strong>ENTER</strong>: Enviar &nbsp;|&nbsp; <strong>TAB</strong>: Furigana &nbsp;|&nbsp; <strong>ESC</strong>: Pausa &nbsp;|&nbsp; ⚡ <strong>&lt;3.5s</strong>: ¡Crítico!</div>
+      <div id="poolStatus">En práctica: 5 | Descubiertos: 0/40</div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="credits">
+  Sprites y retratos por <a href="https://sprites.pmdcollab.org/" target="_blank" rel="noopener">PMDCollab / SpriteCollab</a> (CC BY-NC 4.0) · Datos Kanji de <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2 (EDRDG)</a> &amp; kanji-data · Pokémon © Nintendo / Creatures / GAME FREAK.
+</footer>
+
+<!-- MODAL 1: DISCOVERY -->
+<div class="modal-backdrop" id="discoveryModal">
+  <div class="pmd-box-gold modal-card compact">
+    <div class="modal-header">
+      <div class="modal-title" id="discTitle">✨ ¡NUEVO KANJI DESCUBIERTO!</div>
+      <span class="discovery-badge" id="discLevelBadge">NV. 1</span>
+    </div>
+    <div class="modal-body">
+      <div class="discovery-content">
+        <div class="discovery-visual">
+          <div class="pmd-portrait-frame" style="width:96px;height:96px;" id="discPortraitFrame">
+            <img id="discPortrait" class="pixel-art silhouette" alt="Silueta Pokémon">
+          </div>
+          <div class="discovery-kanji-box">
+            <div class="discovery-kanji" id="discKanji">一</div>
+            <div class="discovery-reading" id="discReading">いち</div>
+            <div class="discovery-romaji" id="discRomaji">ichi</div>
+          </div>
+        </div>
+        <div class="discovery-meaning" id="discMeaning">UNO</div>
+        <div class="discovery-synonyms" id="discSynonyms">También acepta: 1</div>
+        <div style="font-size:19px;color:#d6def5;background:#12182b;padding:10px 14px;border-radius:6px;border:2px solid #3c4b75;width:100%;">
+          Añadido a tu <strong>Kanji-Dex</strong> como <strong id="discPokeName">#0001 ???</strong>.<br>
+          ¡Aciértalo <strong>5 veces</strong> en distintos encuentros para revelar su silueta y capturarlo!
+        </div>
+        <button class="btn btn-green" style="font-size:11px;padding:12px 24px;margin-top:4px;" id="btnDiscConfirm" onclick="closeDiscoveryModal()">
+          ¡ENTENDIDO! ¡A CAPTURAR! (ENTER)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: LEVEL SELECTOR (18 Levels) -->
+<div class="modal-backdrop" id="levelsModal">
+  <div class="pmd-box modal-card">
+    <div class="modal-header">
+      <div class="modal-title">🗺️ SELECCIONAR NIVEL (18 GENERACIONES · TODOS LOS KANJIS)</div>
+      <button class="btn btn-red" onclick="closeModal('levelsModal')">✖ CERRAR</button>
+    </div>
+    <div class="modal-body">
+      <div class="levels-tabs">
+        <button class="btn btn-blue" onclick="renderLevelsGrid('normal')">🌿 NIVELES 1–9 (NORMALES · N5→N2)</button>
+        <button class="btn btn-primary" onclick="renderLevelsGrid('shiny')">✨ NIVELES 10–18 (SHINY ★ · N2→N1/JŌYŌ)</button>
+      </div>
+      <div class="levels-grid" id="levelsGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: KANJI-DEX -->
+<div class="modal-backdrop" id="dexModal">
+  <div class="pmd-box modal-card">
+    <div class="modal-header">
+      <div class="modal-title" id="dexModalTitle">📖 KANJI-DEX</div>
+      <button class="btn btn-red" onclick="closeModal('dexModal')">✖ CERRAR</button>
+    </div>
+    <div class="modal-body">
+      <div class="dex-detail-box" id="dexDetailBox"></div>
+      <div class="dex-filters">
+        <select id="dexLevelFilter" onchange="renderDex()"></select>
+        <select id="dexStatusFilter" onchange="renderDex()">
+          <option value="all">Todos</option>
+          <option value="captured">Capturados (5/5)</option>
+          <option value="progress">En progreso (1–4/5)</option>
+          <option value="seen">Avistados (0/5)</option>
+          <option value="unseen">Sin descubrir</option>
+        </select>
+        <input type="text" id="dexSearch" placeholder="Buscar Kanji, español, lectura o Pokémon..." oninput="renderDex()" style="flex:1;min-width:180px;">
+      </div>
+      <div class="dex-grid" id="dexGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 4: COSMETIC SHOP & WARDROBE (4 CATEGORIES) -->
+<div class="modal-backdrop" id="shopModal">
+  <div class="pmd-box modal-card">
+    <div class="modal-header">
+      <div class="modal-title">🎨 ARMARIO Y TIENDA · 🪙 <span id="shopCoinsLabel">0</span></div>
+      <button class="btn btn-red" onclick="closeModal('shopModal')">✖ CERRAR</button>
+    </div>
+    <div class="modal-body">
+      <div class="levels-tabs">
+        <button class="btn btn-red" id="shopTabBalls" onclick="renderShopTab('balls')">🔴 POKÉ BALLS (8)</button>
+        <button class="btn btn-blue" id="shopTabThemes" onclick="renderShopTab('themes')">🖼️ TEMAS (7)</button>
+        <button class="btn btn-purple" id="shopTabParticles" onclick="renderShopTab('particles')">✨ PARTÍCULAS (5)</button>
+        <button class="btn btn-green" id="shopTabBuddy" onclick="renderShopTab('buddy')">🐾 COMPAÑERO</button>
+      </div>
+      <div id="shopTabHint" style="font-size:18px;color:var(--text-muted);margin-bottom:12px;"></div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 5: ACHIEVEMENTS (18) -->
+<div class="modal-backdrop" id="achievementsModal">
+  <div class="pmd-box modal-card">
+    <div class="modal-header">
+      <div class="modal-title">🏆 LOGROS (<span id="achModalProgress">0/18</span>)</div>
+      <button class="btn btn-red" onclick="closeModal('achievementsModal')">✖ CERRAR</button>
+    </div>
+    <div class="modal-body">
+      <div class="ach-grid" id="achGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 6: SETTINGS & SAVE -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="pmd-box modal-card compact">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ AJUSTES Y GUARDADO</div>
+      <button class="btn btn-red" onclick="closeModal('settingsModal')">✖ CERRAR</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-row">
+        <div>
+          <strong>🈳 Tipografía de Kanjis</strong><br>
+          <small style="color:var(--text-muted)">Cambia entre fuente neutra legible (Noto Sans JP) y Pixel Art</small>
+        </div>
+        <button class="btn btn-toggle active" id="btnSetKanjiFont" onclick="toggleKanjiFontSetting()">NEUTRA</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>⏱️ Tiempo por captura</strong><br>
+          <small style="color:var(--text-muted)">Ajusta el ritmo del combate</small>
+        </div>
+        <select id="setTimer" onchange="updateSettings()">
+          <option value="20">Relajado (20s)</option>
+          <option value="12" selected>Normal (12s)</option>
+          <option value="8">Rápido (8s)</option>
+          <option value="0">Modo Zen (Sin tiempo)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>🌑 Siluetas hasta 5/5 capturas</strong><br>
+          <small style="color:var(--text-muted)">El Pokémon aparece en negro hasta dominarlo</small>
+        </div>
+        <button class="btn btn-toggle active" id="btnSetSilhouette" onclick="toggleSilhouetteSetting()">ON</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>🔤 Romaji bajo el Furigana</strong><br>
+          <small style="color:var(--text-muted)">Muestra pronunciación latina cuando Furigana está activo</small>
+        </div>
+        <button class="btn btn-toggle active" id="btnSetRomaji" onclick="toggleRomajiSetting()">ON</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>📚 Diccionario Completo JLPT / Jōyō</strong><br>
+          <small style="color:var(--text-muted)" id="dictCacheInfo">Verificando caché local...</small>
+        </div>
+        <button class="btn btn-blue" onclick="forceReloadFullKanjiPack()">🔄 RECARGAR 2.136</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>💾 Copias de seguridad</strong><br>
+          <small style="color:var(--text-muted)">Exporta o importa tu partida (.json)</small>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-blue" onclick="exportSave()">⬇️ EXPORTAR</button>
+          <button class="btn btn-green" onclick="document.getElementById('importSaveFile').click()">⬆️ IMPORTAR</button>
+          <input type="file" id="importSaveFile" accept=".json" style="display:none" onchange="importSave(event)">
+        </div>
+      </div>
+
+      <div class="setting-row" style="flex-direction:column;align-items:flex-start;">
+        <div>
+          <strong>➕ Añadir Kanjis personalizados extra</strong><br>
+          <small style="color:var(--text-muted)">Formato: <code>nivel|dex|Pokemon|Kanji|lecturas|significados</code></small>
+        </div>
+        <textarea id="customKanjiInput" rows="2" style="width:100%;background:var(--panel-inner);color:#fff;border:2px solid #4e608f;border-radius:4px;font-family:monospace;padding:6px;margin-top:6px;" placeholder="1|150|Mewtwo|超|ちょう|super,extremo"></textarea>
+        <button class="btn btn-purple" style="margin-top:6px;" onclick="importCustomKanjis()">➕ AÑADIR</button>
+      </div>
+
+      <div class="setting-row" style="border-bottom:none;">
+        <div>
+          <strong style="color:var(--accent-red)">🗑️ Reiniciar partida</strong><br>
+          <small style="color:var(--text-muted)">Borra todo el progreso guardado</small>
+        </div>
+        <button class="btn btn-red" onclick="resetSave()">REINICIAR</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   1. LEVEL METADATA & BUILT-IN 720 HAND-CURATED SPANISH KANJIS (v1 COMPATIBLE)
+   ========================================================================= */
+const LEVEL_META = [
+  { id:1,  gen:1, shiny:false, region:"Kanto",   jlpt:"JLPT N5 Básico",     desc:"Números, naturaleza y base N5",       biome:"kanto",  dexRange:[1,151] },
+  { id:2,  gen:2, shiny:false, region:"Johto",   jlpt:"JLPT N5 Completo",   desc:"Tiempo, direcciones y resto N5",      biome:"johto",  dexRange:[152,251] },
+  { id:3,  gen:3, shiny:false, region:"Hoenn",   jlpt:"JLPT N4 Inicial",    desc:"Verbos clave y vida diaria N4",       biome:"hoenn",  dexRange:[252,386] },
+  { id:4,  gen:4, shiny:false, region:"Sinnoh",  jlpt:"JLPT N4 Medio",      desc:"Clima, colores, salud y N4",          biome:"sinnoh", dexRange:[387,493] },
+  { id:5,  gen:5, shiny:false, region:"Teselia", jlpt:"JLPT N4 Completo",   desc:"Acciones, estudio y cierre N4",       biome:"unova",  dexRange:[494,649] },
+  { id:6,  gen:6, shiny:false, region:"Kalos",   jlpt:"JLPT N3 Inicial",    desc:"Hogar, ciudad, sociedad N3",          biome:"kalos",  dexRange:[650,721] },
+  { id:7,  gen:7, shiny:false, region:"Alola",   jlpt:"JLPT N3 Medio",      desc:"Sentimientos y cualidades N3",        biome:"alola",  dexRange:[722,809] },
+  { id:8,  gen:8, shiny:false, region:"Galar",   jlpt:"JLPT N3 Completo",   desc:"Pensamiento, ciencia y cierre N3",    biome:"galar",  dexRange:[810,905] },
+  { id:9,  gen:9, shiny:false, region:"Paldea",  jlpt:"JLPT N2 Inicial",    desc:"Trabajo, economía, leyes N2",         biome:"paldea", dexRange:[906,1025] },
+  { id:10, gen:1, shiny:true,  region:"Kanto ★", jlpt:"JLPT N2 (Shiny)",    desc:"Fenómenos, anatomía y N2",            biome:"kanto",  dexRange:[1,151] },
+  { id:11, gen:2, shiny:true,  region:"Johto ★", jlpt:"JLPT N2 (Shiny)",    desc:"Arquitectura, objetos y N2",          biome:"johto",  dexRange:[152,251] },
+  { id:12, gen:3, shiny:true,  region:"Hoenn ★", jlpt:"JLPT N2 Completo ★", desc:"Cambios físicos, flora y cierre N2",  biome:"hoenn",  dexRange:[252,386] },
+  { id:13, gen:4, shiny:true,  region:"Sinnoh ★",jlpt:"JLPT N1 Inicial ★",  desc:"Gobierno, justicia y N1",             biome:"sinnoh", dexRange:[387,493] },
+  { id:14, gen:5, shiny:true,  region:"Teselia ★",jlpt:"JLPT N1 Medio ★",   desc:"Mente, filosofía, virtudes N1",       biome:"unova",  dexRange:[494,649] },
+  { id:15, gen:6, shiny:true,  region:"Kalos ★", jlpt:"JLPT N1 Medio ★",    desc:"Estética, luz, gemas y N1",           biome:"kalos",  dexRange:[650,721] },
+  { id:16, gen:7, shiny:true,  region:"Alola ★", jlpt:"JLPT N1 Avanzado ★", desc:"Cosmos, elementos y N1",              biome:"alola",  dexRange:[722,809] },
+  { id:17, gen:8, shiny:true,  region:"Galar ★", jlpt:"JLPT N1 Avanzado ★", desc:"Combate, estrategia y N1",            biome:"galar",  dexRange:[810,905] },
+  { id:18, gen:9, shiny:true,  region:"Paldea ★",jlpt:"Maestro Jōyō ★",     desc:"Bestias míticas y cima Jōyō",         biome:"paldea", dexRange:[906,1025] }
+];
+
+const RAW_LEVEL_KANJI = {
+  1: [
+    "1|Bulbasaur|木|き,もく|arbol,madera","2|Ivysaur|草|くさ,そう|hierba,pasto,cesped","3|Venusaur|花|はな,か|flor",
+    "4|Charmander|火|ひ,か|fuego,llama","5|Charmeleon|日|ひ,にち,じつ|sol,dia","6|Charizard|空|そら,くう|cielo,vacio",
+    "7|Squirtle|水|みず,すい|agua","8|Wartortle|川|かわ,せん|rio","9|Blastoise|雨|あめ,う|lluvia",
+    "10|Caterpie|一|いち,ひと|uno,1","12|Butterfree|二|に,ふた|dos,2","16|Pidgey|三|さん,み|tres,3",
+    "18|Pidgeot|天|てん,あめ|cielo,paraiso","25|Pikachu|金|かね,きん|oro,dinero,metal","26|Raichu|十|じゅう,とお|diez,10",
+    "27|Sandshrew|土|つち,ど|tierra,suelo","35|Clefairy|月|つき,げつ,がつ|luna,mes","37|Vulpix|六|ろく,む|seis,6",
+    "38|Ninetales|九|きゅう,く,ここの|nueve,9","39|Jigglypuff|口|くち,こう|boca","52|Meowth|円|えん,まる|yen,circulo,redondo",
+    "54|Psyduck|四|よん,し|cuatro,4","58|Growlithe|五|ご,いつ|cinco,5","59|Arcanine|百|ひゃく|cien,100",
+    "63|Abra|目|め,もく|ojo,ojos","65|Alakazam|千|せん|mil,1000","66|Machop|手|て,しゅ|mano",
+    "68|Machamp|人|ひと,じん,にん|persona,humano,gente","74|Geodude|山|やま,さん|montana","79|Slowpoke|耳|みみ,じ|oreja,oido",
+    "92|Gastly|七|なな,しち|siete,7","94|Gengar|八|はち,や|ocho,8","95|Onix|万|まん,ばん|diez mil,10000",
+    "104|Cubone|子|こ,し|nino,hijo,cria","129|Magikarp|田|た,でん|campo de arroz,campo,arrozal","130|Gyarados|男|おとこ,だん|hombre,varon,masculino",
+    "131|Lapras|女|おんな,じょ|mujer,femenino","133|Eevee|林|はやし,りん|bosquecillo,arboleda,bosque","143|Snorlax|足|あし,そく|pie,pierna,bastar",
+    "149|Dragonite|森|もり,しん|bosque,selva"
+  ],
+  2: [
+    "152|Chikorita|生|いきる,せい,なま|vida,nacer,vivir,crudo","155|Cyndaquil|小|ちいさい,しょう|pequeno,chico","157|Typhlosion|大|おおきい,だい,たい|grande,enorme",
+    "158|Totodile|下|した,か,げ|abajo,debajo,bajar","160|Feraligatr|上|うえ,じょう|arriba,encima,subir","161|Sentret|前|まえ,ぜん|delante,antes,frente",
+    "163|Hoothoot|時|とき,じ|tiempo,hora","172|Pichu|弟|おとうと,てい|hermano menor","173|Cleffa|妹|いもうと,まい|hermana menor",
+    "174|Igglybuff|少|すくない,しょう|poco,escaso","175|Togepi|新|あたらしい,しん|nuevo","176|Togetic|白|しろ,はく|blanco",
+    "179|Mareep|多|おおい,た|mucho,muchos","181|Ampharos|高|たかい,こう|alto,caro","183|Marill|左|ひだり,さ|izquierda",
+    "185|Sudowoodo|右|みぎ,う|derecha","186|Politoed|中|なか,ちゅう|centro,dentro,medio","190|Aipom|外|そと,がい|fuera,exterior",
+    "194|Wooper|内|うち,ない|dentro,interior","196|Espeon|東|ひがし,とう|este,oriente","197|Umbreon|黒|くろ,こく|negro,oscuro",
+    "198|Murkrow|西|にし,せい|oeste,occidente","199|Slowking|学|まなぶ,がく|estudiar,aprender,ciencia","200|Misdreavus|古|ふるい,こ|viejo,antiguo",
+    "202|Wobbuffet|後|うしろ,あと,ご|detras,despues","208|Steelix|長|ながい,ちょう|largo,jefe","212|Scizor|兄|あに,けい|hermano mayor",
+    "214|Heracross|父|ちち,ふ|padre,papa","215|Sneasel|北|きた,ほく|norte","216|Teddiursa|母|はは,ぼ|madre,mama",
+    "220|Swinub|半|はん|mitad,medio","225|Delibird|安|やすい,あん|barato,seguro,paz","227|Skarmory|先|さき,せん|antes,primero,anterior",
+    "228|Houndour|分|ふん,わかる,ぶん|minuto,entender,dividir,parte","229|Houndoom|南|みなみ,なん|sur","246|Larvitar|校|こう|escuela,colegio",
+    "248|Tyranitar|姉|あね,し|hermana mayor","249|Lugia|今|いま,こん|ahora","250|Ho-Oh|年|とし,ねん|ano","251|Celebi|友|とも,ゆう|amigo,amistad"
+  ],
+  3: [
+    "252|Treecko|行|いく,こう|ir,caminar,linea","254|Sceptile|出|でる,しゅつ|salir,sacar","255|Torchic|来|くる,らい|venir,proximo",
+    "257|Blaziken|立|たつ,りつ|estar de pie,levantarse,pararse","258|Mudkip|入|はいる,にゅう|entrar,meter","260|Swampert|飲|のむ,いん|beber,tomar",
+    "261|Poochyena|犬|いぬ,けん|perro","263|Zigzagoon|道|みち,どう|camino,calle,via","270|Lotad|茶|ちゃ,さ|te",
+    "276|Taillow|鳥|とり,ちょう|pajaro,ave","280|Ralts|聞|きく,ぶん|escuchar,oir,preguntar","282|Gardevoir|話|はなす,わ|hablar,conversacion,historia",
+    "285|Shroomish|食|たべる,しょく|comer,comida,alimento","287|Slakoth|休|やすむ,きゅう|descansar,descanso,vacaciones","300|Skitty|猫|ねこ,びょう|gato",
+    "302|Sableye|見|みる,けん|ver,mirar","303|Mawile|言|いう,げん,ごん|decir,palabra","304|Aron|車|くるま,しゃ|coche,auto,vehiculo,rueda",
+    "306|Aggron|国|くに,こく|pais,nacion","309|Electrike|電|でん|electricidad,electrico","311|Plusle|買|かう,ばい|comprar",
+    "312|Minun|売|うる,ばい|vender","315|Roselia|名|な,めい|nombre,fama","328|Trapinch|虫|むし,ちゅう|insecto,bicho",
+    "330|Flygon|帰|かえる,き|volver,regresar","333|Swablu|気|き,け|energia,espiritu,aire,animo","334|Altaria|語|ご,かたる|idioma,lengua,contar",
+    "349|Feebas|魚|さかな,ぎょ|pez,pescado","350|Milotic|書|かく,しょ|escribir,libro","353|Shuppet|夜|よる,や|noche",
+    "355|Duskull|何|なに,なん|que,cual","359|Absol|読|よむ,どく|leer,lectura","363|Spheal|肉|にく|carne",
+    "371|Bagon|本|ほん,もと|libro,origen,real","373|Salamence|朝|あさ,ちょう|manana,amanecer","374|Beldum|駅|えき|estacion",
+    "376|Metagross|社|しゃ|empresa,compania,santuario","382|Kyogre|会|あう,かい|reunirse,encontrar,reunion,asociacion","383|Groudon|昼|ひる,ちゅう|mediodia,dia",
+    "384|Rayquaza|間|あいだ,かん,ま|espacio,entre,intervalo,tiempo"
+  ],
+  4: [
+    "387|Turtwig|春|はる,しゅん|primavera","389|Torterra|岩|いわ,がん|roca,pena","390|Chimchar|赤|あか,せき|rojo",
+    "392|Infernape|暑|あつい,しょ|calor,caluroso","393|Piplup|青|あお,せい|azul","395|Empoleon|海|うみ,かい|mar,oceano",
+    "396|Starly|声|こえ,せい|voz","398|Staraptor|風|かぜ,ふう|viento,estilo","399|Bidoof|池|いけ,ち|estanque,laguna",
+    "403|Shinx|光|ひかり,こう|luz,brillo","405|Luxray|黄|き,おう|amarillo","406|Budew|夏|なつ,か|verano",
+    "407|Roserade|色|いろ,しき,しょく|color","417|Pachirisu|音|おと,おん|sonido,ruido","418|Buizel|涼|すずしい,りょう|fresco",
+    "420|Cherubi|暖|あたたかい,だん|calido,tibio","422|Shellos|島|しま,とう|isla","425|Drifloon|雲|くも,うん|nube",
+    "427|Buneary|秋|あき,しゅう|otono","429|Mismagius|心|こころ,しん|corazon,mente,alma","430|Honchkrow|頭|あたま,とう|cabeza",
+    "443|Gible|砂|すな,さ|arena","445|Garchomp|力|ちから,りょく,りき|fuerza,poder","446|Munchlax|体|からだ,たい|cuerpo",
+    "447|Riolu|顔|かお,がん|cara,rostro","448|Lucario|血|ち,けつ|sangre","453|Croagunk|薬|くすり,やく|medicina,medicamento,droga",
+    "461|Weavile|寒|さむい,かん|frio","468|Togekiss|晴|はれる,せい|despejado,soleado","470|Leafeon|季|き|estacion,temporada",
+    "471|Glaceon|雪|ゆき,せつ|nieve","475|Gallade|首|くび,しゅ|cuello","478|Froslass|冬|ふゆ,とう|invierno",
+    "479|Rotom|医|い|medico,doctor,medicina","483|Dialga|石|いし,せき|piedra","484|Palkia|星|ほし,せい|estrella",
+    "487|Giratina|病|やまい,びょう|enfermedad,enfermo","491|Darkrai|院|いん|institucion,hospital,clinica","492|Shaymin|旅|たび,りょ|viaje,viajar",
+    "493|Arceus|節|せつ,ふし|estacion,nudo,seccion"
+  ],
+  5: [
+    "494|Victini|笑|わらう,しょう|reir,sonreir,risa","495|Snivy|始|はじめる,し|empezar,comenzar,inicio","497|Serperior|終|おわる,しゅう|terminar,acabar,fin",
+    "498|Tepig|走|はしる,そう|correr","500|Emboar|強|つよい,きょう|fuerte,poderoso","501|Oshawott|泳|およぐ,えい|nadar",
+    "503|Samurott|使|つかう,し|usar,utilizar","506|Lillipup|歩|あるく,ほ|caminar,andar,paso","509|Purrloin|開|ひらく,あける,かい|abrir",
+    "517|Munna|思|おもう,し|pensar,sentir,creer","524|Roggenrola|止|とまる,し|parar,detener","527|Woobat|飛|とぶ,ひ|volar,saltar",
+    "529|Drilbur|働|はたらく,どう|trabajar","530|Excadrill|作|つくる,さく|hacer,crear,fabricar","531|Audino|待|まつ,たい|esperar",
+    "540|Sewaddle|勉|べん|esfuerzo,estudiar","543|Venipede|動|うごく,どう|mover,moverse","546|Cottonee|遊|あそぶ,ゆう|jugar,divertirse",
+    "547|Whimsicott|歌|うた,うたう,か|cantar,cancion","549|Lilligant|踊|おどる,よう|bailar,danzar","551|Sandile|持|もつ,じ|tener,llevar,sostener",
+    "553|Krookodile|怒|おこる,ど|enfadarse,enojarse,ira","554|Darumaka|運|はこぶ,うん|transportar,suerte,destino","559|Scraggy|借|かりる,しゃく|pedir prestado,alquilar",
+    "570|Zorua|知|しる,ち|saber,conocer","571|Zoroark|考|かんがえる,こう|pensar,considerar,reflexionar","572|Minccino|払|はらう,ふつ|pagar,limpiar",
+    "577|Solosis|覚|おぼえる,かく|recordar,memorizar,despertar","585|Deerling|習|ならう,しゅう|aprender,practicar","587|Emolga|送|おくる,そう|enviar,mandar",
+    "595|Joltik|弱|よわい,じゃく|debil","607|Litwick|忘|わすれる,ぼう|olvidar","609|Chandelure|閉|しめる,とじる,へい|cerrar",
+    "610|Axew|教|おしえる,きょう|ensenar,educar","612|Haxorus|返|かえす,へん|devolver,responder","613|Cubchoo|泣|なく,きゅう|llorar",
+    "624|Pawniard|貸|かす,たい|prestar","635|Hydreigon|乗|のる,じょう|subir,montar,abordar","637|Volcarona|届|とどく,とどける|llegar,entregar",
+    "643|Reshiram|降|おりる,ふる,こう|bajar,descender,caer"
+  ],
+  6: [
+    "650|Chespin|家|いえ,うち,か|casa,hogar,familia","652|Chesnaught|門|もん,かど|puerta,porton","653|Fennekin|屋|や,おく|tienda,techo,casa",
+    "655|Delphox|神|かみ,しん,じん|dios,espiritu,divino","656|Froakie|港|みなと,こう|puerto","658|Greninja|橋|はし,きょう|puente",
+    "661|Fletchling|町|まち,ちょう|pueblo,ciudad,barrio","663|Talonflame|都|みやこ,と|capital,metropoli","666|Vivillon|絵|え,かい|dibujo,pintura,cuadro",
+    "667|Litleo|族|ぞく|familia,tribu,clan","669|Flabebe|窓|まど,そう|ventana","672|Skiddo|村|むら,そん|aldea,pueblo",
+    "674|Pancham|店|みせ,てん|tienda,comercio","677|Espurr|室|しつ,むろ|habitacion,cuarto,sala","678|Meowstic|住|すむ,じゅう|vivir,residir",
+    "679|Honedge|鉄|てつ|hierro","681|Aegislash|銀|ぎん|plata","684|Swirlix|紙|かみ,し|papel",
+    "686|Inkay|写|うつす,しゃ|copiar,foto,fotografiar","694|Helioptile|映|うつる,えい|reflejar,proyectar,pelicula","696|Tyrunt|所|ところ,しょ|lugar,sitio",
+    "698|Amaura|館|かん,やかた|edificio,museo,mansion","700|Sylveon|婚|こん|matrimonio,boda,casarse","701|Hawlucha|祭|まつり,さい|festival,fiesta",
+    "702|Dedenne|戸|と,こ|puerta","703|Carbink|真|ま,しん|verdad,real,autentico","704|Goomy|船|ふね,せん|barco,buque,nave",
+    "706|Goodra|親|おや,したしい,しん|padres,cercano,intimo","707|Klefki|机|つくえ,き|escritorio,mesa","708|Phantump|寺|てら,じ|templo,templo budista",
+    "710|Pumpkaboo|堂|どう|salon,templo,gran sala","712|Bergmite|市|いち,し|ciudad,mercado","714|Noibat|画|が,かく|dibujo,imagen,trazo,plan",
+    "715|Noivern|区|く|distrito,zona,barrio","716|Xerneas|世|よ,せ,せい|mundo,epoca,generacion","717|Yveltal|界|かい|mundo,limite,esfera",
+    "718|Zygarde|県|けん|prefectura,provincia","719|Diancie|妻|つま,さい|esposa,mujer","720|Hoopa|場|ば,じょう|lugar,sitio,escena",
+    "721|Volcanion|夫|おっと,ふ|esposo,marido"
+  ],
+  7: [
+    "722|Rowlet|早|はやい,そう|temprano,rapido","724|Decidueye|遠|とおい,えん|lejos,lejano","725|Litten|暗|くらい,あん|oscuro",
+    "727|Incineroar|悪|わるい,あく|malo,mal,malvado","728|Popplio|楽|たのしい,らく,がく|divertido,alegre,facil,musica","730|Primarina|美|うつくしい,び|hermoso,bello,belleza",
+    "731|Pikipek|近|ちかい,きん|cerca,cercano","736|Grubbin|細|ほそい,こまかい,さい|delgado,fino,detallado","738|Vikavolt|速|はやい,そく|rapido,veloz,velocidad",
+    "742|Cutiefly|軽|かるい,けい|ligero,liviano","743|Ribombee|幸|しあわせ,こう|feliz,felicidad,suerte","744|Rockruff|好|すき,こう|gustar,favorito,querer",
+    "745|Lycanroc|正|ただしい,せい,しょう|correcto,justo,recto","746|Wishiwashi|浅|あさい,せん|poco profundo,superficial","747|Mareanie|痛|いたい,つう|dolor,doler",
+    "749|Mudbray|重|おもい,じゅう|pesado,importante","753|Fomantis|優|やさしい,ゆう|amable,gentil,superior","755|Morelull|夢|ゆめ,む|sueno",
+    "757|Salandit|嫌|きらい,いや,けん|odiar,desagradar,disgusto","759|Stufful|怖|こわい,ふ|miedo,aterrador,asustado","761|Bounsweet|喜|よろこぶ,き|alegrarse,alegria",
+    "763|Tsareena|恋|こい,れん|amor,romance,enamorarse","764|Comfey|福|ふく|fortuna,suerte,bendicion","767|Wimpod|遅|おそい,ち|tarde,lento",
+    "768|Golisopod|深|ふかい,しん|profundo,hondo","769|Sandygast|悲|かなしい,ひ|triste,tristeza","771|Pyukumuku|狭|せまい,きょう|estrecho,angosto",
+    "775|Komala|太|ふとい,たい|grueso,gordo","777|Togedemaru|驚|おどろく,きょう|sorprenderse,sorpresa","778|Mimikyu|偽|いつわる,にせ,ぎ|falso,mentira,fingir",
+    "782|Jangmo-o|苦|くるしい,にがい,く|sufrir,doloroso,amargo","784|Kommo-o|善|よい,ぜん|bueno,bondad,virtud","785|Tapu Koko|広|ひろい,こう|amplio,ancho,espacioso",
+    "789|Cosmog|希|き,まれ|esperanza,raro,deseo","791|Solgaleo|明|あかるい,めい|brillante,claro,luz","792|Lunala|望|のぞむ,ぼう|desear,esperanza,mirar",
+    "800|Necrozma|誤|あやまる,ご|error,equivocarse","802|Marshadow|醜|みにくい,しゅう|feo","807|Zeraora|愛|あい|amor,amar","808|Meltan|毎|まい|cada,todos los"
+  ],
+  8: [
+    "810|Grookey|問|とう,もん|pregunta,preguntar,problema","812|Rillaboom|答|こたえる,とう|responder,respuesta","813|Scorbunny|試|ためす,し|probar,intentar,examen",
+    "815|Cinderace|決|きめる,けつ|decidir,determinar","816|Sobble|感|かん|sentimiento,sentir,emocion","818|Inteleon|調|しらべる,ちょう|investigar,ajustar,tono",
+    "821|Rookidee|報|ほう,むくいる|informar,noticia,reporte","823|Corviknight|告|つげる,こく|anunciar,informar,avisar","827|Nickit|謎|なぞ|misterio,enigma,acertijo",
+    "831|Wooloo|信|しん|creer,confiar,fe","835|Yamper|頼|たのむ,たよる,らい|pedir,confiar,depender","840|Applin|果|か,はたす|fruta,fruto,resultado",
+    "848|Toxel|味|あじ,み|sabor,gusto","849|Toxtricity|情|じょう,なさけ|emocion,sentimiento,informacion","850|Sizzlipede|原|はら,げん|origen,campo,pradera",
+    "854|Sinistea|因|いん,よる|causa,motivo","856|Hatenna|意|い|idea,mente,significado,intencion","858|Hatterene|祈|いのる,き|rezar,orar,oracion",
+    "859|Impidimp|許|ゆるす,きょ|perdonar,permitir","861|Grimmsnarl|束|たば,そく|manojo,atar,promesa","865|Sirfetch'd|定|さだめる,てい|fijar,decidir,establecer",
+    "868|Milcery|願|ねがう,がん|desear,pedir,deseo","869|Alcremie|謝|あやまる,しゃ|disculparse,agradecer","870|Falinks|準|じゅん|preparar,estandar,nivel",
+    "872|Snom|備|そなえる,び|preparar,equipar,provision","873|Frosmoth|予|よ|previo,antes,anticipar","875|Eiscue|題|だい|tema,titulo,problema",
+    "877|Morpeko|説|せつ,とく|explicar,teoria","884|Duraludon|研|とぐ,けん|investigar,estudiar,afilar","885|Dreepy|究|きわめる,きゅう|investigar,profundizar",
+    "887|Dragapult|伝|つたえる,でん|transmitir,comunicar,leyenda","888|Zacian|証|あかし,しょう|prueba,evidencia,certificado","889|Zamazenta|認|みとめる,にん|reconocer,admitir,aprobar",
+    "890|Eternatus|結|むすぶ,けつ|atar,unir,concluir,resultado","891|Kubfu|理|り|razon,logica,principio","894|Regieleki|査|さ|inspeccionar,investigar",
+    "899|Wyrdeer|記|しるす,き|anotar,escribir,registro","900|Kleavor|録|ろく|registrar,grabar,archivo","901|Ursaluna|約|やく|promesa,aproximadamente,acuerdo",
+    "905|Enamorus|由|よし,ゆ,ゆう|razon,motivo,origen"
+  ],
+  9: [
+    "906|Sprigatito|芸|げい|arte,habilidad,actuacion","908|Meowscarada|技|わざ,ぎ|tecnica,habilidad","909|Fuecoco|商|しょう,あきなう|comercio,negocio,mercader",
+    "911|Skeledirge|史|し|historia,cronica","912|Quaxly|仕|つかえる,し|servir,hacer,trabajo","914|Quaquaval|競|きそう,きょう|competir,carrera",
+    "915|Lechonk|品|しな,ひん|producto,articulo,calidad","921|Pawmi|事|こと,じ|cosa,asunto,hecho","924|Tandemaus|員|いん|miembro,empleado",
+    "926|Fidough|料|りょう|ingrediente,tarifa,material","928|Smoliv|産|うむ,さん|producir,dar a luz,producto","932|Nacli|値|ね,あたい,ち|valor,precio",
+    "935|Charcadet|戦|たたかう,せん|luchar,guerra,batalla","936|Armarouge|守|まもる,しゅ|proteger,defender,guardar","937|Ceruledge|勝|かつ,しょう|ganar,victoria",
+    "938|Tadbulb|給|きゅう|suministrar,salario,sueldo","940|Wattrel|貿|ぼう|comercio,intercambio","946|Bramblin|負|まける,おう,ふ|perder,derrota,cargar",
+    "957|Tinkatink|職|しょく|empleo,oficio,profesion","959|Tinkaton|争|あらそう,そう|luchar,disputar,conflicto","963|Finizen|業|ぎょう,わざ|negocio,industria,oficio",
+    "964|Palafin|護|ご,まもる|proteger,custodiar,defender","965|Varoom|済|すむ,さい|terminar,economia,saldar","967|Cyclizar|経|へる,けい|pasar,economia,experiencia",
+    "969|Glimmet|術|じゅつ|arte,tecnica,metodo,magia","971|Greavard|責|せめる,せき|responsabilidad,culpar","974|Cetoddle|任|まかせる,にん|cargo,deber,encargar",
+    "977|Dondozo|務|つとめる,む|deber,tarea,servicio","979|Annihilape|義|ぎ|justicia,deber,moral,significado","980|Clodsire|易|やさしい,えき,い|facil,intercambio",
+    "983|Kingambit|権|けん|derecho,autoridad,poder","996|Frigibax|段|だん|escalon,nivel,etapa","998|Baxcalibur|律|りつ|ley,regla,ritmo",
+    "999|Gimmighoul|税|ぜい|impuesto,tributo","1000|Gholdengo|費|つやす,ひ|gasto,costo,gastar","1006|Iron Valiant|法|ほう|ley,metodo,regla",
+    "1007|Koraidon|紀|き|era,siglo,epoca","1008|Miraidon|利|り|beneficio,ventaja,ganancia","1017|Ogerpon|治|おさめる,なおる,ち,じ|gobernar,curar,paz",
+    "1024|Terapagos|政|まつりごと,せい|politica,gobierno"
+  ],
+  10: [
+    "1|Bulbasaur|沼|ぬま,しょう|pantano,cienaga","2|Ivysaur|谷|たに,こく|valle","3|Venusaur|泉|いずみ,せん|manantial,fuente",
+    "4|Charmander|炎|ほのお,えん|llama,llamarada","5|Charmeleon|爪|つめ,そう|garra,una","6|Charizard|翼|つばさ,よく|ala,alas",
+    "7|Squirtle|波|なみ,は|ola,onda","8|Wartortle|滝|たき|cascada,catarata","9|Blastoise|潮|しお,ちょう|marea",
+    "10|Caterpie|皮|かわ,ひ|piel,corteza,cuero","12|Butterfree|霧|きり,む|niebla,neblina","16|Pidgey|虹|にじ|arcoiris",
+    "18|Pidgeot|嵐|あらし|tormenta,tempestad","25|Pikachu|雷|かみなり,らい|trueno,rayo,relampago","26|Raichu|尾|お,び|cola,rabo",
+    "27|Sandshrew|穴|あな,けつ|agujero,hoyo,cueva","35|Clefairy|露|つゆ,ろ|rocio","37|Vulpix|背|せ,はい|espalda,detras",
+    "38|Ninetales|霜|しも,そう|escarcha","39|Jigglypuff|肺|はい|pulmon","52|Meowth|牙|きば,が|colmillo",
+    "54|Psyduck|脳|のう|cerebro","58|Growlithe|胸|むね,きょう|pecho","59|Arcanine|筋|すじ,きん|musculo,tendon,linea",
+    "63|Abra|肩|かた,けん|hombro","65|Alakazam|臓|ぞう|organo,visceras","66|Machop|腕|うで,わん|brazo",
+    "68|Machamp|腰|こし,よう|cintura,cadera","74|Geodude|崖|がけ,がい|acantilado,precipicio","79|Slowpoke|胃|い|estomago",
+    "92|Gastly|洞|ほら,どう|cueva,caverna","94|Gengar|肝|きも,かん|higado,coraje","95|Onix|角|つの,かど,かく|cuerno,esquina,angulo",
+    "104|Cubone|骨|ほね,こつ|hueso","129|Magikarp|湖|みずうみ,こ|lago","130|Gyarados|膝|ひざ|rodilla",
+    "131|Lapras|氷|こおり,ひょう|hielo","133|Eevee|膚|はだ,ふ|piel,cutis","143|Snorlax|腹|はら,ふく|abdomen,barriga,vientre",
+    "149|Dragonite|肘|ひじ|codo"
+  ],
+  11: [
+    "152|Chikorita|庭|にわ,てい|jardin,patio","155|Cyndaquil|箱|はこ|caja","157|Typhlosion|城|しろ,じょう|castillo",
+    "158|Totodile|瓶|びん,かめ|botella,jarron","160|Feraligatr|鎖|くさり,さ|cadena","161|Sentret|柵|さく|valla,cerca",
+    "163|Hoothoot|塔|とう|torre,pagoda","172|Pichu|靴|くつ|zapato,zapatos","173|Cleffa|帽|ぼう|sombrero,gorra",
+    "174|Igglybuff|鼓|つづみ,こ|tambor","175|Togepi|皿|さら|plato","176|Togetic|布|ぬの,ふ|tela,pano",
+    "179|Mareep|糸|いと,し|hilo","181|Ampharos|鐘|かね,しょう|campana","183|Marill|袋|ふくろ,たい|bolsa,saco",
+    "185|Sudowoodo|柱|はしら,ちゅう|pilar,columna","186|Politoed|笛|ふえ,てき|flauta,silbato","190|Aipom|筆|ふで,ひつ|pincel,escritura",
+    "194|Wooper|畑|はたけ|campo,huerto,cultivo","196|Espeon|鏡|かがみ,きょう|espejo","197|Umbreon|鍵|かぎ,けん|llave,tecla",
+    "198|Murkrow|服|ふく|ropa,vestimenta","199|Slowking|建|たてる,けん|construir,edificar","200|Misdreavus|衣|ころも,い|vestido,ropa,tunica",
+    "202|Wobbuffet|壁|かべ,へき|pared,muro","208|Steelix|築|きずく,ちく|construir,edificar","212|Scizor|刀|かたな,とう|espada,katana,cuchillo",
+    "214|Heracross|斧|おの,ふ|hacha","215|Sneasel|針|はり,しん|aguja","216|Teddiursa|碗|わん|cuenco,tazon",
+    "220|Swinub|牧|まき,ぼく|pastoreo,granja","225|Delibird|箸|はし|palillos","227|Skarmory|剣|つるぎ,けん|espada,sable",
+    "228|Houndour|弓|ゆみ,きゅう|arco","229|Houndoom|矢|や,し|flecha","246|Larvitar|床|ゆか,とこ,しょう|suelo,piso,cama",
+    "248|Tyranitar|盾|たて,じゅん|escudo","249|Lugia|琴|こと,きん|arpa,koto","250|Ho-Oh|槍|やり,そう|lanza",
+    "251|Celebi|園|その,えん|jardin,parque"
+  ],
+  12: [
+    "252|Treecko|芽|め,が|brote,yema","254|Sceptile|葉|は,よう|hoja","255|Torchic|燃|もえる,ねん|arder,quemar",
+    "257|Blaziken|昇|のぼる,しょう|ascender,subir","258|Mudkip|濡|ぬれる|mojarse,humedo","260|Swampert|沈|しずむ,ちん|hundirse,sumergirse",
+    "261|Poochyena|進|すすむ,しん|avanzar,progresar","263|Zigzagoon|曲|まがる,きょく|doblar,curva,melodia","270|Lotad|浮|うく,うかぶ,ふ|flotar",
+    "276|Taillow|伸|のびる,しん|estirar,crecer,extender","280|Ralts|育|そだつ,いく|criar,crecer,educar","282|Gardevoir|咲|さく|florecer",
+    "285|Shroomish|種|たね,しゅ|semilla,especie,tipo","287|Slakoth|乾|かわく,かん|secarse,seco","300|Skitty|桃|もも,とう|melocoton,durazno",
+    "302|Sableye|割|わる,かつ|dividir,romper,partir","303|Mawile|折|おる,せつ|doblar,romper,quebrar","304|Aron|増|ふえる,ぞう|aumentar,incrementar",
+    "306|Aggron|幹|みき,かん|tronco","309|Electrike|変|かわる,へん|cambiar,extrano","311|Plusle|米|こめ,べい|arroz",
+    "312|Minun|麦|むぎ,ばく|trigo,cebada","315|Roselia|桜|さくら,おう|cerezo,flor de cerezo","328|Trapinch|根|ね,こん|raiz",
+    "330|Flygon|散|ちる,さん|dispersarse,caer,esparcir","333|Swablu|消|きえる,けす,しょう|apagar,borrar,desaparecer","334|Altaria|化|ばける,か,け|transformar,cambiar",
+    "349|Feebas|減|へる,げん|disminuir,reducir","350|Milotic|実|み,じつ|fruto,verdad,realidad","353|Shuppet|枯|かれる,こ|marchitarse,secarse",
+    "355|Duskull|退|しりぞく,たい|retirarse,retroceder","359|Absol|枝|えだ,し|rama","363|Spheal|凍|こおる,とう|congelarse,helar",
+    "371|Bagon|縮|ちぢむ,しゅく|encoger,reducir","373|Salamence|溶|とける,よう|derretir,disolver","374|Beldum|豆|まめ,とう|frijol,judia,soja",
+    "376|Metagross|穀|こく|cereal,grano","382|Kyogre|菜|な,さい|verdura,vegetal","383|Groudon|芋|いも|patata,papa,boniato",
+    "384|Rayquaza|梨|なし|pera"
+  ],
+  13: [
+    "387|Turtwig|民|たみ,みん|pueblo,ciudadanos,gente","389|Torterra|団|だん|grupo,equipo,asociacion","390|Chimchar|抗|こう|resistir,oponerse",
+    "392|Infernape|兵|へい,ひょう|soldado,tropa","393|Piplup|規|き|regla,norma,compas","395|Empoleon|王|おう|rey",
+    "396|Starly|群|むれ,ぐん|grupo,rebano,multitud","398|Staraptor|隊|たい|escuadron,tropa,equipo","399|Bidoof|助|たすける,じょ|ayudar,auxilio",
+    "403|Shinx|協|きょう|cooperar,colaborar","405|Luxray|判|はん|juzgar,decision,sello","406|Budew|賛|さん|aprobar,apoyar,elogiar",
+    "407|Roserade|臣|しん|subdito,ministro,vasallo","417|Pachirisu|援|えん|apoyar,ayudar,rescatar","418|Buizel|救|すくう,きゅう|salvar,rescatar",
+    "420|Cherubi|則|そく|regla,ley,norma","422|Shellos|衆|しゅう|multitud,masas,publico","425|Drifloon|否|いな,ひ|negar,rechazar,no",
+    "427|Buneary|対|たい|opuesto,contra,par","429|Mismagius|禁|きん|prohibir,prohibicion","430|Honchkrow|敵|てき,かたき|enemigo,rival",
+    "443|Gible|反|はん,そる|contra,opuesto,rebelarse","445|Garchomp|軍|ぐん|ejercito,militar","446|Munchlax|項|こう|articulo,clausula,punto",
+    "447|Riolu|裁|さばく,さい|juzgar,cortar","448|Lucario|憲|けん|constitucion,ley","453|Croagunk|罪|つみ,ざい|crimen,pecado,culpa",
+    "461|Weavile|罰|ばつ|castigo,multa,pena","468|Togekiss|条|じょう|articulo,clausula,raya","470|Leafeon|拒|こばむ,きょ|rechazar,negarse",
+    "471|Glaceon|訴|うったえる,そ|demandar,apelar,quejarse","475|Gallade|将|しょう|general,comandante,futuro","478|Froslass|刑|けい|pena,castigo,condena",
+    "479|Rotom|訟|しょう|litigio,demanda,juicio","483|Dialga|帝|みかど,てい|emperador,soberano","484|Palkia|統|とう,すべる|unificar,gobernar,controlar",
+    "487|Giratina|獄|ごく|prision,carcel,infierno","491|Darkrai|帥|すい|comandante,lider","492|Shaymin|皇|こう,おう|emperador",
+    "493|Arceus|創|つくる,そう|crear,fundar,origen"
+  ],
+  14: [
+    "494|Victini|勇|いさむ,ゆう|valor,valentia,coraje","495|Snivy|誇|ほこる,こ|orgullo,presumir","497|Serperior|傲|ごう|arrogante,orgulloso",
+    "498|Tepig|誠|まこと,せい|sinceridad,verdad,honestidad","500|Emboar|忠|ちゅう|lealtad,fidelidad","501|Oshawott|礼|れい|cortesia,saludo,respeto",
+    "503|Samurott|仁|じん|benevolencia,humanidad","506|Lillipup|孝|こう|piedad filial,devocion","509|Purrloin|嫉|しつ|celos,envidia",
+    "517|Munna|瞑|めい|meditar,cerrar los ojos","524|Roggenrola|謙|けん|humilde,modesto","527|Woobat|慌|あわてる,こう|entrar en panico,apresurarse",
+    "529|Drilbur|焦|あせる,こげる,しょう|impacientarse,quemarse","530|Excadrill|徳|とく|virtud,moral","531|Audino|聖|せい,ひじり|santo,sagrado",
+    "540|Sewaddle|恥|はじ,ち|verguenza","543|Venipede|憎|にくむ,ぞう|odiar,detestar","546|Cottonee|迷|まよう,めい|perderse,dudar",
+    "547|Whimsicott|惑|まどう,わく|confundirse,engano,duda","549|Lilligant|愁|うれい,しゅう|melancolia,pena,tristeza","551|Sandile|恨|うらむ,こん|rencor,resentimiento",
+    "553|Krookodile|悔|くいる,かい|arrepentirse,remordimiento","554|Darumaka|禅|ぜん|zen,meditacion","559|Scraggy|愚|おろか,ぐ|tonto,necio,estupido",
+    "570|Zorua|妖|あやしい,よう|encantador,misterioso,demonio","571|Zoroark|幻|まぼろし,げん|ilusion,fantasma,espejismo","572|Minccino|賢|かしこい,けん|sabio,inteligente",
+    "577|Solosis|悟|さとる,ご|iluminacion,comprender","585|Deerling|哀|あわれ,あい|tristeza,compasion,lastima","587|Emolga|智|ち|sabiduria,intelecto",
+    "595|Joltik|妬|ねたむ,と|envidiar,celos","607|Litwick|魂|たましい,こん|alma,espiritu","609|Chandelure|霊|れい,たま|espiritu,alma,fantasma",
+    "610|Axew|憂|うれえる,ゆう|preocupacion,melancolia","612|Haxorus|鬼|おに,き|demonio,ogro","613|Cubchoo|鬱|うつ|depresion,melancolia,denso",
+    "624|Pawniard|呪|のろう,じゅ|maldicion,hechizo","635|Hydreigon|魔|ま|demonio,magia,diablo","637|Volcarona|妄|もう|delirio,ilusion,imprudente",
+    "643|Reshiram|虚|むなしい,きょ|vacio,hueco,falso"
+  ],
+  15: [
+    "650|Chespin|翠|みどり,すい|verde esmeralda,jade","652|Chesnaught|彫|ほる,ちょう|tallar,esculpir","653|Fennekin|朱|あけ,しゅ|bermellon,rojo vivo",
+    "655|Delphox|輝|かがやく,き|brillar,resplandecer","656|Froakie|澄|すむ,ちょう|claro,cristalino,puro","658|Greninja|紺|こん|azul marino",
+    "661|Fletchling|暁|あかつき,ぎょう|alba,amanecer","663|Talonflame|紅|くれない,べに,こう|carmesi,rojo intenso","666|Vivillon|彩|いろどる,さい|colorido,colorear,matiz",
+    "667|Litleo|煌|きらめく,こう|resplandecer,brillar","669|Flabebe|華|はな,か|esplendor,flor,elegancia","672|Skiddo|碧|あお,みどり,へき|azul verdoso,jade",
+    "674|Pancham|漆|うるし,しつ|laca,negro brillante","677|Espurr|寂|さびしい,じゃく|silencio,soledad,quietud","678|Meowstic|静|しずか,せい|silencioso,tranquilo,calma",
+    "679|Honedge|紋|もん|emblema,escudo,patron","681|Aegislash|宝|たから,ほう|tesoro,joya","684|Swirlix|艶|つや,えん|brillo,encanto,lustre",
+    "686|Inkay|藍|あい,らん|anil,indigo","694|Helioptile|閃|ひらめく,せん|destello,relampaguear","696|Tyrunt|琥|こ|ambar",
+    "698|Amaura|晶|しょう|cristal,brillante","700|Sylveon|麗|うるわしい,れい|hermoso,elegante,gracioso","701|Hawlucha|錦|にしき,きん|brocado,esplendido",
+    "702|Dedenne|珠|たま,しゅ|perla,joya,esfera","703|Carbink|玉|たま,ぎょく|joya,gema,bola","704|Goomy|紫|むらさき,し|purpura,morado,violeta",
+    "706|Goodra|霞|かすみ,か|bruma,neblina","707|Klefki|織|おる,しょく|tejer,tejido","708|Phantump|幽|ゆう|tenue,misterioso,oculto",
+    "710|Pumpkaboo|宵|よい,しょう|anochecer,velada","712|Bergmite|璃|り|lapislazuli,cristal","714|Noibat|暮|くれる,ぼ|atardecer,vivir,crepusculo",
+    "715|Noivern|玄|げん|misterioso,profundo,negro","716|Xerneas|曙|あけぼの,しょ|aurora,amanecer","717|Yveltal|珊|さん|coral",
+    "718|Zygarde|塑|そ|moldear,escultura","719|Diancie|雅|みやび,が|elegancia,refinado","720|Hoopa|瑚|こ|coral",
+    "721|Volcanion|珀|はく|ambar"
+  ],
+  16: [
+    "722|Rowlet|宙|ちゅう|espacio,cosmos,aire","724|Decidueye|軌|き|orbita,trayectoria,riel","725|Litten|炭|すみ,たん|carbon",
+    "727|Incineroar|煙|けむり,えん|humo","728|Popplio|塩|しお,えん|sal","730|Primarina|癒|いやす,ゆ|sanar,curar,aliviar",
+    "731|Pikipek|粒|つぶ,りゅう|grano,particula,gota","736|Grubbin|菌|きん|bacteria,hongo,germen","738|Vikavolt|磁|じ|magnetismo,iman",
+    "742|Cutiefly|素|もと,そ,す|elemento,simple,base","743|Ribombee|療|りょう|tratamiento,terapia,curar","744|Rockruff|鉱|こう|mineral,mina",
+    "745|Lycanroc|脈|みゃく|pulso,vena,cordillera","746|Wishiwashi|亜|あ|sub,asia,secundario","747|Mareanie|毒|どく|veneno,toxico",
+    "749|Mudbray|塵|ちり,じん|polvo,basura","753|Fomantis|酸|すい,さん|acido,agrio","755|Morelull|胎|たい|utero,embrion",
+    "757|Salandit|硫|りゅう|azufre","759|Stufful|震|ふるえる,しん|temblar,terremoto,sismo","761|Bounsweet|診|みる,しん|examinar,diagnosticar",
+    "763|Tsareena|災|わざわい,さい|desastre,calamidad","764|Comfey|厄|やく|desgracia,infortunio","767|Wimpod|埃|ほこり,あい|polvo",
+    "768|Golisopod|崩|くずれる,ほう|derrumbarse,colapsar","769|Sandygast|灰|はい,かい|ceniza","771|Pyukumuku|疫|えき|epidemia,peste",
+    "775|Komala|錫|すず,しゃく|estano","777|Togedemaru|銅|どう|cobre","778|Mimikyu|禍|わざわい,か|calamidad,desgracia",
+    "782|Jangmo-o|鋼|はがね,こう|acero","784|Kommo-o|壊|こわす,かい|destruir,romper","785|Tapu Koko|軸|じく|eje,tallo",
+    "789|Cosmog|宇|う|universo,cosmos","791|Solgaleo|核|かく|nucleo,centro","792|Lunala|彗|すい|cometa",
+    "800|Necrozma|滅|ほろびる,めつ|extinguirse,destruir,ruina","802|Marshadow|鉛|なまり,えん|plomo","807|Zeraora|噴|ふく,ふん|erupcionar,brotar",
+    "808|Meltan|錬|ねる,れん|forjar,refinar,templar"
+  ],
+  17: [
+    "810|Grookey|跳|はねる,ちょう|saltar,brincar","812|Rillaboom|猛|たけし,もう|feroz,salvaje,intenso","813|Scorbunny|迅|じん|rapido,veloz",
+    "815|Cinderace|躍|おどる,やく|saltar,brincar,avanzar","816|Sobble|隠|かくす,いん|esconder,ocultar","818|Inteleon|潜|ひそむ,もぐる,せん|bucear,acechar,ocultarse",
+    "821|Rookidee|翔|かける,しょう|volar,planear","823|Corviknight|鎧|よろい,がい|armadura","827|Nickit|罠|わな|trampa",
+    "831|Wooloo|伏|ふせる,ふく|agacharse,ocultarse,emboscada","835|Yamper|疾|しつ|rapido,veloz,enfermedad","840|Applin|秘|ひめる,ひ|secreto,oculto",
+    "848|Toxel|挑|いどむ,ちょう|desafiar,retar","849|Toxtricity|狂|くるう,きょう|loco,frenesi,enloquecer","850|Sizzlipede|焔|ほのお,えん|llama,fuego intenso",
+    "854|Sinistea|冥|めい|oscuro,inframundo","856|Hatenna|略|りゃく|estrategia,abreviar,plan","858|Hatterene|謀|はかる,ぼう|conspirar,planear,intriga",
+    "859|Impidimp|忍|しのぶ,にん|soportar,sigilo,ninja","861|Grimmsnarl|暴|あばれる,ぼう|violento,salvaje,revelar","865|Sirfetch'd|貫|つらぬく,かん|atravesar,perforar",
+    "868|Milcery|策|さく|plan,estrategia,medida","869|Alcremie|陣|じん|campamento,formacion,batalla","870|Falinks|兜|かぶと,とう|casco,yelmo",
+    "872|Snom|屈|くつ|doblarse,rendirse,ceder","873|Frosmoth|劫|こう|eon,eternidad,calamidad","875|Eiscue|砦|とりで|fortaleza,fuerte",
+    "877|Morpeko|襲|おそう,しゅう|atacar,asaltar","884|Duraludon|砕|くだく,さい|triturar,destrozar,romper","885|Dreepy|撃|うつ,げき|golpear,disparar,atacar",
+    "887|Dragapult|征|せい|conquistar,someter","888|Zacian|斬|きる,ざん|cortar,tajar","889|Zamazenta|覇|は|supremacia,hegemonia,campeon",
+    "890|Eternatus|烈|れつ|intenso,feroz,ardiente","891|Kubfu|討|うつ,とう|derrotar,atacar,castigar","894|Regieleki|伐|うつ,ばつ|talar,atacar,conquistar",
+    "899|Wyrdeer|戟|げき|alabarda","900|Kleavor|煉|れん|refinar,purificar,fuego","901|Ursaluna|剛|ごう|fuerte,duro,resistente",
+    "905|Enamorus|魅|み|encantar,fascinar,hechizar"
+  ],
+  18: [
+    "906|Sprigatito|豹|ひょう|leopardo,pantera","908|Meowscarada|狐|きつね,こ|zorro","909|Fuecoco|亀|かめ,き|tortuga",
+    "911|Skeledirge|鳳|ほう|fenix","912|Quaxly|鶴|つる,かく|grulla","914|Quaquaval|燕|つばめ,えん|golondrina",
+    "915|Lechonk|狸|たぬき,り|tanuki,mapache","921|Pawmi|兎|うさぎ,と|conejo","924|Tandemaus|雀|すずめ,じゃく|gorrion",
+    "926|Fidough|狼|おおかみ,ろう|lobo","928|Smoliv|蝶|ちょう|mariposa","932|Nacli|貝|かい,ばい|concha,marisco",
+    "935|Charcadet|隼|はやぶさ,しゅん|halcon","936|Armarouge|鷲|わし,しゅう|aguila","937|Ceruledge|鴉|からす,あ|cuervo",
+    "938|Tadbulb|蛙|かえる,あ|rana","940|Wattrel|鷹|たか,よう|halcon,aguila","946|Bramblin|蝉|せみ,せん|cigarra",
+    "957|Tinkatink|蜂|はち,ほう|abeja,avispa","959|Tinkaton|熊|くま,ゆう|oso","963|Finizen|鯨|くじら,げい|ballena",
+    "964|Palafin|鮫|さめ,こう|tiburon","965|Varoom|蟻|あり,ぎ|hormiga","967|Cyclizar|蛇|へび,じゃ,だ|serpiente",
+    "969|Glimmet|蛍|ほたる,けい|luciernaga","971|Greavard|梟|ふくろう,きょう|buho","974|Cetoddle|鮭|さけ,しゃけ|salmon",
+    "977|Dondozo|鯛|たい|besugo,dorada","979|Annihilape|猿|さる,えん|mono,simio","980|Clodsire|蟹|かに,かい|cangrejo",
+    "983|Kingambit|虎|とら,こ|tigre","996|Frigibax|犀|さい|rinoceronte","998|Baxcalibur|龍|りゅう,たつ|dragon",
+    "999|Gimmighoul|蜘|ち|arana","1000|Gholdengo|象|ぞう,しょう|elefante,fenomeno","1006|Iron Valiant|凰|おう|fenix",
+    "1007|Koraidon|麒|き|kirin,unicornio","1008|Miraidon|麟|りん|kirin,jirafa","1017|Ogerpon|鹿|しか,ろく|ciervo,venado",
+    "1024|Terapagos|獅|し|leon"
+  ]
+};
+
+/* =========================================================================
+   2. COSMETICS CATALOG (8 BALLS, 7 THEMES, 5 PARTICLES) & 18 ACHIEVEMENTS
+   ========================================================================= */
+const COSMETICS = {
+  balls: [
+    { id:"poke",    name:"Poké Ball",  price:0,    cls:"",             desc:"La clásica roja y blanca." },
+    { id:"great",   name:"Super Ball", price:150,  cls:"ball-great",   desc:"Azul con detalles carmesí." },
+    { id:"premier", name:"Honor Ball", price:300,  cls:"ball-premier", desc:"Blanca pura de coleccionista." },
+    { id:"ultra",   name:"Ultra Ball", price:350,  cls:"ball-ultra",   desc:"Negra y dorada de alto rango." },
+    { id:"love",    name:"Amor Ball",  price:400,  cls:"ball-love",    desc:"Rosa pastel hecha con cariño." },
+    { id:"dusk",    name:"Ocaso Ball", price:500,  cls:"ball-dusk",    desc:"Verde sombrío para la noche." },
+    { id:"luxury",  name:"Lujo Ball",  price:650,  cls:"ball-luxury",  desc:"Negra brillante con anillos de oro." },
+    { id:"master",  name:"Master Ball",price:1200, cls:"ball-master",  desc:"La legendaria bola púrpura." }
+  ],
+  themes: [
+    { id:"explorer", name:"Explorador Azul", price:0,   colors:["#141824","#25304d","#4cc9f0","#ffd166"], desc:"Estilo PMD clásico." },
+    { id:"emerald",  name:"Bosque Esmeralda",price:250, colors:["#0c1f18","#1b4332","#52b788","#ffe066"], desc:"Verdes frondosos de Hoenn." },
+    { id:"ruby",     name:"Volcán Rubí",     price:300, colors:["#210e14","#4a1c28","#ff8fa3","#ffb703"], desc:"Tonos volcánicos y rubí." },
+    { id:"gameboy",  name:"Game Boy Clásico",price:350, colors:["#0f380f","#306230","#8bac0f","#9bbc0f"], desc:"Auténtica paleta DMG-01." },
+    { id:"umbreon",  name:"Noche Umbreon",   price:450, colors:["#0a0c14","#1a1f33","#00f5d4","#ffd166"], desc:"Obsidiana y anillos lunares." },
+    { id:"sakura",   name:"Sakura Kalos",    price:500, colors:["#231326","#45244a","#ff9ebb","#ffe66d"], desc:"Cerezo nocturno elegante." },
+    { id:"arceus",   name:"Corona Arceus",   price:900, colors:["#191729","#383354","#ffe066","#fff8d6"], desc:"Marfil celestial y oro divino." }
+  ],
+  particles: [
+    { id:"stars",   name:"Estrellas",        price:0,   icon:"⭐", desc:"Destellos clásicos al acertar." },
+    { id:"sakura",  name:"Pétalos Sakura",   price:250, icon:"🌸", desc:"Pétalos rosados danzantes." },
+    { id:"thunder", name:"Rayos Pikachu",    price:400, icon:"⚡", desc:"Chispas eléctricas de alto voltaje." },
+    { id:"dragon",  name:"Llamas Dragón",    price:550, icon:"🔥", desc:"Fuego dracónico azul y naranja." },
+    { id:"rainbow", name:"Destello Arcoíris",price:800, icon:"🌈", desc:"Explosión prismática multicolor." }
+  ]
+};
+
+const ACHIEVEMENTS = [
+  { id:"first_hit",     icon:"🎯", name:"Primer Paso",          desc:"Acierta tu primer Kanji.",                      coins:50,   reward:null, check:s => s.stats.hits >= 1 },
+  { id:"first_capture", icon:"🔴", name:"¡Hazte con Todos!",    desc:"Captura tu primer Pokémon (5/5).",              coins:100,  reward:null, check:s => countCaptured() >= 1 },
+  { id:"cap_10",        icon:"🎒", name:"Coleccionista Novato", desc:"Captura 10 Pokémon diferentes.",                coins:150,  reward:{cat:"balls",id:"great",label:"Super Ball"}, check:s => countCaptured() >= 10 },
+  { id:"cap_50",        icon:"🌿", name:"Maestro de Ruta",      desc:"Captura 50 Pokémon diferentes.",                coins:300,  reward:{cat:"themes",id:"emerald",label:"Tema Bosque Esmeralda"}, check:s => countCaptured() >= 50 },
+  { id:"cap_100",       icon:"🏅", name:"Cazador Centenario",   desc:"Captura 100 Pokémon diferentes.",               coins:500,  reward:null, check:s => countCaptured() >= 100 },
+  { id:"cap_300",       icon:"👑", name:"Leyenda Kanji",        desc:"Captura 300 Pokémon diferentes.",               coins:1000, reward:null, check:s => countCaptured() >= 300 },
+  { id:"cap_1000",      icon:"🌟", name:"Dios del Jōyō",        desc:"Captura 1.000 Pokémon diferentes.",             coins:2500, reward:{cat:"themes",id:"arceus",label:"Tema Corona Arceus"}, check:s => countCaptured() >= 1000 },
+  { id:"streak_5",      icon:"🔥", name:"Racha Encendida",      desc:"Logra una racha de 5 aciertos seguidos.",       coins:80,   reward:null, check:s => s.bestStreak >= 5 },
+  { id:"streak_15",     icon:"⚡", name:"Imparable (x5)",       desc:"Logra una racha de 15 aciertos seguidos.",      coins:250,  reward:{cat:"particles",id:"thunder",label:"Rayos Pikachu"}, check:s => s.bestStreak >= 15 },
+  { id:"streak_30",     icon:"🐉", name:"Furia Dragón",         desc:"Logra una racha de 30 aciertos seguidos.",      coins:600,  reward:{cat:"particles",id:"dragon",label:"Llamas Dragón"}, check:s => s.bestStreak >= 30 },
+  { id:"crit_1",        icon:"💥", name:"Reflejos de Rayo",     desc:"Consigue tu primer Golpe Crítico (<3.5s).",     coins:75,   reward:null, check:s => s.stats.crits >= 1 },
+  { id:"crit_25",       icon:"💨", name:"Velocidad Extrema",    desc:"Consigue 25 Golpes Críticos.",                  coins:300,  reward:{cat:"balls",id:"ultra",label:"Ultra Ball"}, check:s => s.stats.crits >= 25 },
+  { id:"no_furi_10",    icon:"🧠", name:"Sin Ruedines",         desc:"Acierta 10 Kanjis seguidos con Furigana OFF.",  coins:250,  reward:null, check:s => s.stats.bestNoFuriStreak >= 10 },
+  { id:"jp_mode_20",    icon:"🇯🇵", name:"Bilingüe Nihongo",     desc:"Acierta 20 Kanjis en Modo Japonés (日本語).",   coins:250,  reward:{cat:"themes",id:"sakura",label:"Tema Sakura Kalos"}, check:s => s.stats.jpHits >= 20 },
+  { id:"shiny_1",       icon:"✨", name:"Cazador Shiny ★",      desc:"Captura tu primer Pokémon Shiny (Nv.10–18).",   coins:300,  reward:{cat:"balls",id:"premier",label:"Honor Ball"}, check:s => countCaptured(true) >= 1 },
+  { id:"shiny_25",      icon:"🌈", name:"Colección Estelar ★",  desc:"Captura 25 Pokémon Shiny.",                     coins:800,  reward:{cat:"particles",id:"rainbow",label:"Destello Arcoíris"}, check:s => countCaptured(true) >= 25 },
+  { id:"levels_5",      icon:"🗺️", name:"Trotamundos",          desc:"Acierta Kanjis en al menos 5 niveles distintos.",coins:200, reward:null, check:s => (s.stats.levelsPlayed || []).length >= 5 },
+  { id:"shop_5",        icon:"🛍️", name:"Magnate de la Tienda", desc:"Desbloquea 5 o más cosméticos extra.",          coins:350,  reward:{cat:"balls",id:"master",label:"Master Ball"}, check:s => countExtraCosmetics() >= 5 }
+];
+
+/* =========================================================================
+   3. SAVE SYSTEM (100% BACKWARD COMPATIBLE WITH pokekanji_save_v1)
+   ========================================================================= */
+const SAVE_KEY = "pokekanji_save_v1";
+
+function defaultSave() {
+  return {
+    currentLevel: 1,
+    furigana: true,
+    romajiHint: true,
+    cleanKanjiFont: true,
+    inputMode: "es",
+    sound: true,
+    timerSeconds: 12,
+    silhouetteUntil5: true,
+    streak: 0,
+    bestStreak: 0,
+    xp: 0,
+    coins: 0,
+    progress: {},
+    customKanjis: [],
+    stats: {
+      hits: 0,
+      crits: 0,
+      jpHits: 0,
+      noFuriStreak: 0,
+      bestNoFuriStreak: 0,
+      levelsPlayed: []
+    },
+    achievements: {},
+    owned: {
+      balls: ["poke"],
+      themes: ["explorer"],
+      particles: ["stars"]
+    },
+    equipped: {
+      ball: "poke",
+      theme: "explorer",
+      particle: "stars",
+      buddy: { dex: 25, poke: "Pikachu", shiny: false }
+    }
+  };
+}
+
+function loadSave() {
+  const base = defaultSave();
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return base;
+    const p = JSON.parse(raw);
+    const merged = Object.assign(base, p);
+    merged.stats = Object.assign(defaultSave().stats, p.stats || {});
+    merged.owned = Object.assign(defaultSave().owned, p.owned || {});
+    merged.equipped = Object.assign(defaultSave().equipped, p.equipped || {});
+    merged.achievements = p.achievements || {};
+    merged.progress = p.progress || {};
+    merged.customKanjis = p.customKanjis || [];
+    // Ensure default cosmetics are always owned
+    if (!merged.owned.balls.includes("poke")) merged.owned.balls.push("poke");
+    if (!merged.owned.themes.includes("explorer")) merged.owned.themes.push("explorer");
+    if (!merged.owned.particles.includes("stars")) merged.owned.particles.push("stars");
+    return merged;
+  } catch (e) {
+    return base;
+  }
+}
+
+let SAVE = loadSave();
+
+function persistSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {}
+}
+
+function getProg(uid) {
+  if (!SAVE.progress[uid]) SAVE.progress[uid] = { seen: false, count: 0, lastSeen: 0 };
+  return SAVE.progress[uid];
+}
+
+function isCaptured(uid) {
+  const p = SAVE.progress[uid];
+  return Boolean(p && p.count >= 5);
+}
+
+function countCaptured(shinyOnly = false) {
+  return KANJI_DB.filter(e => (!shinyOnly || e.shiny) && isCaptured(e.uid)).length;
+}
+
+function countExtraCosmetics() {
+  return (SAVE.owned.balls.length - 1) + (SAVE.owned.themes.length - 1) + (SAVE.owned.particles.length - 1);
+}
+
+/* =========================================================================
+   4. DATABASE BUILDER + FULL 2,136 JLPT/JOYO HYDRATION (WITH INDEXEDDB CACHE)
+   ========================================================================= */
+let KANJI_DB = [];
+let LEVEL_MAP = {};
+let EXTRA_JOYO_PACK = []; // Loaded from IndexedDB or remote KANJIDIC2 + kanji-data
+
+function buildDatabase() {
+  KANJI_DB = [];
+  LEVEL_MAP = {};
+  const usedKanji = new Set();
+  for (let lv = 1; lv <= 18; lv++) LEVEL_MAP[lv] = [];
+
+  // 1. Original 720 entries (preserving exact v1 UIDs for 100% save compatibility!)
+  for (let lv = 1; lv <= 18; lv++) {
+    const meta = LEVEL_META[lv - 1];
+    (RAW_LEVEL_KANJI[lv] || []).forEach(str => {
+      const [dexStr, poke, kanji, rStr, esStr] = str.split("|");
+      const k = kanji.trim();
+      usedKanji.add(k);
+      const entry = {
+        uid: `L${lv}_${dexStr}_${k}`,
+        level: lv,
+        shiny: meta.shiny,
+        dex: parseInt(dexStr, 10),
+        poke: poke.trim(),
+        kanji: k,
+        readings: rStr.split(",").map(s => s.trim()).filter(Boolean),
+        meanings: esStr.split(",").map(s => s.trim()).filter(Boolean),
+        extraMeanings: []
+      };
+      KANJI_DB.push(entry);
+      LEVEL_MAP[lv].push(entry);
+    });
+  }
+
+  // 2. Full JLPT N5-N1 / Jōyō Expansion (~1,416+ extra kanjis -> total ~2,136+!)
+  EXTRA_JOYO_PACK.forEach(item => {
+    if (!item || !item.kanji || usedKanji.has(item.kanji)) return;
+    if (!LEVEL_MAP[item.level]) return;
+    usedKanji.add(item.kanji);
+    KANJI_DB.push(item);
+    LEVEL_MAP[item.level].push(item);
+  });
+
+  // 3. User custom kanjis
+  (SAVE.customKanjis || []).forEach(c => {
+    if (!LEVEL_MAP[c.level] || KANJI_DB.some(e => e.uid === c.uid)) return;
+    KANJI_DB.push(c);
+    LEVEL_MAP[c.level].push(c);
+  });
+}
+
+buildDatabase();
+
+/* --- IndexedDB Cache Helper for Full 2,136+ Kanji Pack --- */
+const IDB_NAME = "pokekanji_dict_db";
+const IDB_STORE = "packs";
+const PACK_KEY = "joyo_jlpt_full_v2";
+
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet(key) {
+  try {
+    const db = await idbOpen();
+    return await new Promise((res, rej) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+  } catch (e) { return null; }
+}
+
+async function idbSet(key, val) {
+  try {
+    const db = await idbOpen();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(val, key);
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
+  } catch (e) {}
+}
+
+function cleanKanaReading(r) {
+  // Turn kunyomi like "た.べる" or "-が.る" into clean hiragana "たべる"
+  return katakanaToHiragana(r.replace(/[-.]/g, "").trim());
+}
+
+function cleanSpanishMeaning(m) {
+  // Split comma/semicolon lists & strip parenthetical annotations cleanly
+  return m
+    .replace(/\([^)]*\)/g, "")
+    .split(/[,;/]/)
+    .map(s => s.trim())
+    .filter(s => s.length >= 1 && s.length <= 42);
+}
+
+function capitalizePoke(name) {
+  return name.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
+
+async function fetchKanjidicSpanishMap() {
+  // Try gzipped KANJIDIC2 first via native browser DecompressionStream, fallback to plain XML
+  try {
+    if (typeof DecompressionStream !== "undefined") {
+      const res = await fetch("https://raw.githubusercontent.com/fasiha/curtiz-japanese-nlp/master/kanjidic2.xml.gz");
+      if (res.ok && res.body) {
+        const ds = new DecompressionStream("gzip");
+        const text = await new Response(res.body.pipeThrough(ds)).text();
+        return parseKanjidicXml(text);
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const res2 = await fetch("https://raw.githubusercontent.com/calebchalmers/ulauncher-kanji/main/kanjidic2.xml");
+    if (res2.ok) {
+      const text = await res2.text();
+      return parseKanjidicXml(text);
+    }
+  } catch (e) {}
+  return {};
+}
+
+function parseKanjidicXml(xmlText) {
+  const esMap = {};
+  const charRegex = /<character>([\s\S]*?)<\/character>/g;
+  const litRegex = /<literal>(.)<\/literal>/;
+  const esRegex = /<meaning m_lang="es">([^<]+)<\/meaning>/g;
+  let match;
+  while ((match = charRegex.exec(xmlText)) !== null) {
+    const block = match[1];
+    const litM = litRegex.exec(block);
+    if (!litM) continue;
+    const ch = litM[1];
+    const list = [];
+    let m;
+    while ((m = esRegex.exec(block)) !== null) {
+      cleanSpanishMeaning(m[1]).forEach(s => {
+        if (!list.includes(s)) list.push(s);
+      });
+    }
+    if (list.length) esMap[ch] = list.slice(0, 6);
+  }
+  return esMap;
+}
+
+async function hydrateFullKanjiDatabase(forceNetwork = false) {
+  const strip = document.getElementById("syncStrip");
+  const txt = document.getElementById("syncStatusText");
+  const cacheInfo = document.getElementById("dictCacheInfo");
+
+  if (!forceNetwork) {
+    const cached = await idbGet(PACK_KEY);
+    if (cached && Array.isArray(cached) && cached.length > 1000) {
+      EXTRA_JOYO_PACK = cached;
+      buildDatabase();
+      strip.classList.add("ready");
+      txt.innerHTML = `✅ Base completa activa: <strong>${KANJI_DB.length} Kanjis</strong> (JLPT N5–N1 + todos los Jōyō · Caché offline lista)`;
+      if (cacheInfo) cacheInfo.textContent = `Caché local activa: ${KANJI_DB.length} Kanjis (funciona offline).`;
+      updateTopHUD();
+      checkAchievements(true);
+      return;
+    }
+  }
+
+  txt.innerHTML = `📡 Descargando base oficial <strong>JLPT N5–N1 + Jōyō (2.136 Kanjis)</strong> y significados en español...`;
+
+  try {
+    // Parallel fetch: 2,136 Joyo/JLPT JSON + Official KANJIDIC2 Spanish meanings + 1,025 Pokémon names
+    const [joyoRes, esMap, pokeRes] = await Promise.all([
+      fetch("https://raw.githubusercontent.com/davidluzgouveia/kanji-data/master/kanji-jouyou.json").then(r => r.json()),
+      fetchKanjidicSpanishMap(),
+      fetch("https://pokeapi.co/api/v2/pokemon-species?limit=1025").then(r => r.json()).catch(() => null)
+    ]);
+
+    // Build 1..1025 Pokémon Name Map
+    const pokeNames = {};
+    if (pokeRes && pokeRes.results) {
+      pokeRes.results.forEach((p, i) => { pokeNames[i + 1] = capitalizePoke(p.name); });
+    }
+    // Keep existing names from RAW_LEVEL_KANJI as fallback
+    for (let lv = 1; lv <= 18; lv++) {
+      (RAW_LEVEL_KANJI[lv] || []).forEach(s => {
+        const [d, name] = s.split("|");
+        if (!pokeNames[+d]) pokeNames[+d] = name;
+      });
+    }
+
+    // Track already included 720 base kanjis & used dexes per level
+    const baseKanjiSet = new Set(KANJI_DB.map(e => e.kanji));
+    const usedDexByLevel = {};
+    for (let lv = 1; lv <= 18; lv++) {
+      usedDexByLevel[lv] = new Set((LEVEL_MAP[lv] || []).map(e => e.dex));
+    }
+
+    // Collect & sort ALL remaining JLPT/Joyo kanjis strictly easiest -> hardest!
+    const remaining = Object.entries(joyoRes)
+      .filter(([ch]) => !baseKanjiSet.has(ch))
+      .map(([ch, d]) => ({
+        ch,
+        jlpt: d.jlpt_new || 0, // 5 (easiest) .. 1 (hardest), 0 = Joyo extra
+        grade: d.grade || 9,
+        freq: d.freq || 3000,
+        strokes: d.strokes || 15,
+        on: d.readings_on || [],
+        kun: d.readings_kun || [],
+        en: d.meanings || []
+      }))
+      .sort((a, b) => {
+        // Order: N5 -> N4 -> N3 -> N2 -> N1 -> Joyo(0), then Grade, then Frequency, then Strokes
+        const ja = a.jlpt === 0 ? 0 : a.jlpt;
+        const jb = b.jlpt === 0 ? 0 : b.jlpt;
+        if (jb !== ja) return jb - ja;
+        if (a.grade !== b.grade) return a.grade - b.grade;
+        if (a.freq !== b.freq) return a.freq - b.freq;
+        return a.strokes - b.strokes;
+      });
+
+    // Bucket by JLPT tier into our 18 Generation Levels
+    const buckets = {
+      5: [1, 2],
+      4: [3, 4, 5],
+      3: [6, 7, 8],
+      2: [9, 10, 11, 12],
+      1: [13, 14, 15, 16, 17, 18],
+      0: [17, 18]
+    };
+
+    const grouped = { 5: [], 4: [], 3: [], 2: [], 1: [], 0: [] };
+    remaining.forEach(item => grouped[item.jlpt in grouped ? item.jlpt : 0].push(item));
+
+    // Precompute available Dex pools per level (unused Pokémon first, then full gen range)
+    const dexCursors = {};
+    for (let lv = 1; lv <= 18; lv++) {
+      const [minD, maxD] = LEVEL_META[lv - 1].dexRange;
+      const unused = [];
+      const allGen = [];
+      for (let d = minD; d <= maxD; d++) {
+        allGen.push(d);
+        if (!usedDexByLevel[lv].has(d)) unused.push(d);
+      }
+      dexCursors[lv] = { unused, allGen, idx: 0 };
+    }
+
+    function nextDexForLevel(lv) {
+      const c = dexCursors[lv];
+      if (c.unused.length > 0) return c.unused.shift();
+      const d = c.allGen[c.idx % c.allGen.length];
+      c.idx++;
+      return d;
+    }
+
+    const generated = [];
+    for (const tier of [5, 4, 3, 2, 1, 0]) {
+      const items = grouped[tier];
+      const targetLevels = buckets[tier];
+      const perLv = Math.ceil(items.length / targetLevels.length) || 1;
+
+      items.forEach((item, i) => {
+        const lv = targetLevels[Math.min(targetLevels.length - 1, Math.floor(i / perLv))];
+        const meta = LEVEL_META[lv - 1];
+        const dex = nextDexForLevel(lv);
+        const poke = pokeNames[dex] || `Pokémon #${dex}`;
+
+        // Readings: prefer kun then on, clean hiragana
+        const rawReadings = [...item.kun, ...item.on].map(cleanKanaReading).filter(Boolean);
+        const readings = [...new Set(rawReadings)].slice(0, 5);
+        if (!readings.length) readings.push("かん");
+
+        // Spanish meanings from official KANJIDIC2 (with English fallback only if missing in KANJIDIC2)
+        const esMeanings = (esMap[item.ch] && esMap[item.ch].length) ? esMap[item.ch] : item.en.slice(0, 4);
+        const extraMeanings = (esMap[item.ch] && esMap[item.ch].length) ? item.en.slice(0, 3) : [];
+
+        generated.push({
+          uid: `J${lv}_${dex}_${item.ch}`,
+          level: lv,
+          shiny: meta.shiny,
+          dex,
+          poke,
+          kanji: item.ch,
+          readings,
+          meanings: esMeanings.length ? esMeanings : ["kanji"],
+          extraMeanings
+        });
+      });
+    }
+
+    EXTRA_JOYO_PACK = generated;
+    await idbSet(PACK_KEY, generated);
+    buildDatabase();
+
+    strip.classList.add("ready");
+    txt.innerHTML = `✅ ¡Diccionario completo cargado! <strong>${KANJI_DB.length} Kanjis</strong> (JLPT N5–N1 + todos los Jōyō · Guardado offline)`;
+    if (cacheInfo) cacheInfo.textContent = `Caché local activa: ${KANJI_DB.length} Kanjis (funciona offline).`;
+    updateTopHUD();
+    checkAchievements(true);
+  } catch (err) {
+    console.warn("Modo offline o fallo de red al hidratar diccionario completo:", err);
+    txt.innerHTML = `📦 Modo offline: <strong>${KANJI_DB.length} Kanjis</strong> activos · Pulsa "🔄 RECARGAR 2.136" en ⚙️ Ajustes cuando tengas internet.`;
+    if (cacheInfo) cacheInfo.textContent = `Sin caché completa aún (${KANJI_DB.length} Kanjis base).`;
+  }
+}
+
+function forceReloadFullKanjiPack() {
+  SFX.click();
+  closeModal("settingsModal");
+  hydrateFullKanjiDatabase(true);
+}
+
+/* =========================================================================
+   5. WEB AUDIO API 8-BIT CHIPTUNE SYNTHESIZER
+   ========================================================================= */
+let audioCtx = null;
+function ensureAudio() {
+  if (!SAVE.sound) return null;
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, duration, type = "square", vol = 0.08, delay = 0) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + duration);
+}
+
+const SFX = {
+  encounter() {
+    playTone(440, 0.07, "square", 0.06, 0);
+    playTone(554, 0.07, "square", 0.06, 0.07);
+    playTone(659, 0.12, "square", 0.07, 0.14);
+  },
+  discover() {
+    [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.12, "triangle", 0.1, i * 0.09));
+  },
+  hit() {
+    playTone(587, 0.08, "square", 0.08, 0);
+    playTone(880, 0.14, "square", 0.09, 0.08);
+  },
+  crit() {
+    playTone(880, 0.06, "square", 0.09, 0);
+    playTone(1174, 0.06, "square", 0.09, 0.06);
+    playTone(1568, 0.16, "square", 0.1, 0.12);
+  },
+  capture() {
+    [[523,0.1,0],[659,0.1,0.1],[784,0.1,0.2],[1046,0.22,0.3],[784,0.1,0.52],[1046,0.38,0.64]]
+      .forEach(([f, d, t]) => playTone(f, d, "square", 0.09, t));
+  },
+  achievement() {
+    [[659,0.08,0],[784,0.08,0.08],[1046,0.08,0.16],[1318,0.25,0.24]]
+      .forEach(([f, d, t]) => playTone(f, d, "triangle", 0.11, t));
+  },
+  buy() {
+    playTone(987, 0.07, "square", 0.08, 0);
+    playTone(1318, 0.16, "square", 0.09, 0.07);
+  },
+  wrong() {
+    playTone(190, 0.14, "sawtooth", 0.08, 0);
+    playTone(145, 0.22, "sawtooth", 0.08, 0.12);
+  },
+  flee() {
+    playTone(420, 0.08, "triangle", 0.07, 0);
+    playTone(300, 0.10, "triangle", 0.07, 0.08);
+    playTone(200, 0.18, "triangle", 0.07, 0.18);
+  },
+  tick() { playTone(900, 0.03, "square", 0.03, 0); },
+  click() { playTone(660, 0.04, "square", 0.04, 0); }
+};
+
+/* =========================================================================
+   6. ROMAJI <-> HIRAGANA CONVERTER & SPANISH NORMALIZER
+   ========================================================================= */
+const KANA_TO_ROMAJI = {
+  "きゃ":"kya","きゅ":"kyu","きょ":"kyo","しゃ":"sha","しゅ":"shu","しょ":"sho",
+  "ちゃ":"cha","ちゅ":"chu","ちょ":"cho","にゃ":"nya","にゅ":"nyu","にょ":"nyo",
+  "ひゃ":"hya","ひゅ":"hyu","ひょ":"hyo","みゃ":"mya","みゅ":"myu","みょ":"myo",
+  "りゃ":"rya","りゅ":"ryu","りょ":"ryo","ぎゃ":"gya","ぎゅ":"gyu","ぎょ":"gyo",
+  "じゃ":"ja","じゅ":"ju","じょ":"jo","びゃ":"bya","びゅ":"byu","びょ":"byo",
+  "ぴゃ":"pya","ぴゅ":"pyu","ぴょ":"pyo",
+  "あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko",
+  "さ":"sa","し":"shi","す":"su","せ":"se","そ":"so","た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to",
+  "な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho",
+  "ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","や":"ya","ゆ":"yu","よ":"yo",
+  "ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","わ":"wa","を":"wo","ん":"n",
+  "が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo",
+  "だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do","ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo",
+  "ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po"
+};
+
+function hiraganaToRomaji(str) {
+  let out = "";
+  for (let i = 0; i < str.length; i++) {
+    if (str[i] === "っ" && i + 1 < str.length) {
+      const next = KANA_TO_ROMAJI[str.slice(i + 1, i + 3)] || KANA_TO_ROMAJI[str[i + 1]] || "";
+      if (next) out += next[0];
+      continue;
+    }
+    const pair = str.slice(i, i + 2);
+    if (KANA_TO_ROMAJI[pair]) { out += KANA_TO_ROMAJI[pair]; i++; }
+    else out += KANA_TO_ROMAJI[str[i]] || str[i];
+  }
+  return out;
+}
+
+const ROMAJI_TABLE = [
+  ["kya","きゃ"],["kyu","きゅ"],["kyo","きょ"],["sha","しゃ"],["shu","しゅ"],["sho","しょ"],
+  ["sya","しゃ"],["syu","しゅ"],["syo","しょ"],["cha","ちゃ"],["chu","ちゅ"],["cho","ちょ"],
+  ["tya","ちゃ"],["tyu","ちゅ"],["tyo","ちょ"],["nya","にゃ"],["nyu","にゅ"],["nyo","にょ"],
+  ["hya","ひゃ"],["hyu","ひゅ"],["hyo","ひょ"],["mya","みゃ"],["myu","みゅ"],["myo","みょ"],
+  ["rya","りゃ"],["ryu","りゅ"],["ryo","りょ"],["gya","ぎゃ"],["gyu","ぎゅ"],["gyo","ぎょ"],
+  ["jya","じゃ"],["jyu","じゅ"],["jyo","じょ"],["ja","じゃ"],["ju","じゅ"],["jo","じょ"],
+  ["bya","びゃ"],["byu","びゅ"],["byo","びょ"],["pya","ぴゃ"],["pyu","ぴゅ"],["pyo","ぴょ"],
+  ["shi","し"],["chi","ち"],["tsu","つ"],["fu","ふ"],["ji","じ"],["si","し"],["ti","ち"],["tu","つ"],["hu","ふ"],["zi","じ"],
+  ["ka","か"],["ki","き"],["ku","く"],["ke","け"],["ko","こ"],["sa","さ"],["su","す"],["se","せ"],["so","そ"],
+  ["ta","た"],["te","て"],["to","と"],["na","な"],["ni","に"],["nu","ぬ"],["ne","ね"],["no","の"],
+  ["ha","は"],["hi","ひ"],["he","へ"],["ho","ほ"],["ma","ま"],["mi","み"],["mu","む"],["me","め"],["mo","も"],
+  ["ya","や"],["yu","ゆ"],["yo","よ"],["ra","ら"],["ri","り"],["ru","る"],["re","れ"],["ro","ろ"],
+  ["wa","わ"],["wo","を"],["nn","ん"],["n'","ん"],
+  ["ga","が"],["gi","ぎ"],["gu","ぐ"],["ge","げ"],["go","ご"],["za","ざ"],["zu","ず"],["ze","ぜ"],["zo","ぞ"],
+  ["da","だ"],["di","ぢ"],["du","づ"],["de","で"],["do","ど"],["ba","ば"],["bi","び"],["bu","ぶ"],["be","べ"],["bo","ぼ"],
+  ["pa","ぱ"],["pi","ぴ"],["pu","ぷ"],["pe","ぺ"],["po","ぽ"],
+  ["a","あ"],["i","い"],["u","う"],["e","え"],["o","お"]
+];
+
+function romajiToHiragana(input) {
+  let s = input.toLowerCase().trim(), res = "", i = 0;
+  while (i < s.length) {
+    if (i + 1 < s.length && s[i] === s[i + 1] && /[bcdfghjklmpqrstvwxyz]/.test(s[i])) {
+      res += "っ"; i++; continue;
+    }
+    let matched = false;
+    for (const [rom, kana] of ROMAJI_TABLE) {
+      if (s.startsWith(rom, i)) { res += kana; i += rom.length; matched = true; break; }
+    }
+    if (!matched) {
+      if (s[i] === "n" && (i + 1 === s.length || !/[aeiouy]/.test(s[i + 1]))) res += "ん";
+      else res += s[i];
+      i++;
+    }
+  }
+  return res;
+}
+
+function katakanaToHiragana(str) {
+  return str.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+}
+
+function normalizeSpanish(str) {
+  return str.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/^(el |la |los |las |un |una |lo )\s*/i, "")
+    .replace(/[¡!¿?.,;:()]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/* =========================================================================
+   7. PMDCOLLAB SPRITE & PORTRAIT ENGINE + BUDDY REACTIONS
+   ========================================================================= */
+const PMD_BASE = "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master";
+const animCache = new Map();
+
+function pad4(n) { return String(n).padStart(4, "0"); }
+
+function getPortraitUrl(dex, shiny, emotion = "Normal") {
+  const d = pad4(dex);
+  return shiny
+    ? `${PMD_BASE}/portrait/${d}/0000/0001/${emotion}.png`
+    : `${PMD_BASE}/portrait/${d}/${emotion}.png`;
+}
+
+function getPokeApiSprite(dex, shiny) {
+  return shiny
+    ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${dex}.png`
+    : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${dex}.png`;
+}
+
+function setPortraitWithFallback(imgEl, dex, shiny, emotion = "Normal") {
+  imgEl.onerror = null;
+  const chain = [getPortraitUrl(dex, shiny, emotion)];
+  if (emotion !== "Normal") chain.push(getPortraitUrl(dex, shiny, "Normal"));
+  if (shiny) chain.push(getPortraitUrl(dex, false, emotion), getPortraitUrl(dex, false, "Normal"));
+  chain.push(getPokeApiSprite(dex, shiny));
+
+  let idx = 0;
+  imgEl.onerror = () => {
+    idx++;
+    if (idx < chain.length) imgEl.src = chain[idx];
+    else imgEl.onerror = null;
+  };
+  imgEl.src = chain[0];
+}
+
+// Buddy Companion Reactions!
+let buddyResetTimer = null;
+function renderBuddy(emotion = "Normal", msg = null) {
+  const b = SAVE.equipped.buddy || { dex: 25, poke: "Pikachu", shiny: false };
+  const img = document.getElementById("buddyPortrait");
+  const frame = document.getElementById("buddyFrame");
+  const tag = document.getElementById("buddyNameTag");
+  const bubble = document.getElementById("buddyBubble");
+
+  frame.classList.toggle("shiny", Boolean(b.shiny));
+  tag.textContent = `🐾 ${b.shiny ? "★ " : ""}${b.poke.toUpperCase()}`;
+  setPortraitWithFallback(img, b.dex, b.shiny, emotion);
+
+  if (msg) {
+    bubble.textContent = msg;
+    bubble.style.transform = "scale(1.08)";
+    setTimeout(() => bubble.style.transform = "scale(1)", 180);
+  }
+
+  clearTimeout(buddyResetTimer);
+  if (emotion !== "Normal") {
+    buddyResetTimer = setTimeout(() => {
+      setPortraitWithFallback(img, b.dex, b.shiny, "Normal");
+    }, 2200);
+  }
+}
+
+function pokeBuddy() {
+  SFX.discover();
+  const cheers = [
+    "¡Tú puedes! 💪", "¡A por ese Kanji!", "¡Sigue así, maestro!",
+    "¡Combo imparable! 🔥", "¡Confío en ti! ⭐", "¡Vamos a capturarlo!"
+  ];
+  renderBuddy("Happy", cheers[Math.floor(Math.random() * cheers.length)]);
+  const w = document.getElementById("buddyWidget");
+  w.classList.remove("anim-shake");
+  void w.offsetWidth;
+  w.classList.add("anim-shake");
+}
+
+// Animated Overworld Sprite Loader
+let activeSprite = null;
+let spriteReqToken = 0;
+
+async function fetchPMDSprite(dex, shiny) {
+  const key = `${dex}_${shiny ? 1 : 0}`;
+  if (animCache.has(key)) return animCache.get(key);
+
+  const d = pad4(dex);
+  const bases = shiny
+    ? [{ path: `${PMD_BASE}/sprite/${d}/0000/0001`, tint: false }, { path: `${PMD_BASE}/sprite/${d}`, tint: true }]
+    : [{ path: `${PMD_BASE}/sprite/${d}`, tint: false }];
+
+  for (const b of bases) {
+    try {
+      const xmlRes = await fetch(`${b.path}/AnimData.xml`);
+      if (!xmlRes.ok) continue;
+      const doc = new DOMParser().parseFromString(await xmlRes.text(), "text/xml");
+      const anims = Array.from(doc.querySelectorAll("Anim"));
+      const findAnim = (name) => anims.find(a => a.querySelector("Name")?.textContent === name);
+      let chosen = findAnim("Idle") || findAnim("Walk") || anims[0];
+      if (!chosen) continue;
+      const copyOf = chosen.querySelector("CopyOf")?.textContent;
+      if (copyOf) chosen = findAnim(copyOf) || chosen;
+
+      const animName = chosen.querySelector("Name")?.textContent || "Idle";
+      const fw = parseInt(chosen.querySelector("FrameWidth")?.textContent || "0", 10);
+      const fh = parseInt(chosen.querySelector("FrameHeight")?.textContent || "0", 10);
+      const durations = Array.from(chosen.querySelectorAll("Durations > Duration")).map(x => Math.max(1, parseInt(x.textContent, 10) || 6));
+      if (!fw || !fh || !durations.length) continue;
+
+      const img = await loadImage(`${b.path}/${animName}-Anim.png`);
+      const data = { img, fw, fh, durations, frames: Math.max(1, Math.floor(img.width / fw)), shinyTint: b.tint };
+      animCache.set(key, data);
+      return data;
+    } catch (e) {}
+  }
+  animCache.set(key, null);
+  return null;
+}
+
+function loadImage(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+async function displayPokemonSprite(entry, revealed) {
+  const token = ++spriteReqToken;
+  const canvas = document.getElementById("spriteCanvas");
+  const fallback = document.getElementById("spriteFallbackImg");
+  activeSprite = null;
+  applySilhouetteClass(revealed, entry.shiny);
+
+  const spriteData = await fetchPMDSprite(entry.dex, entry.shiny);
+  if (token !== spriteReqToken) return;
+
+  if (spriteData) {
+    fallback.style.display = "none";
+    canvas.style.display = "block";
+    activeSprite = { ...spriteData, frameIdx: 0, elapsed: 0 };
+    canvas.classList.toggle("shiny-tint", Boolean(spriteData.shinyTint && revealed));
+  } else {
+    canvas.style.display = "none";
+    fallback.style.display = "block";
+    setPortraitWithFallback(fallback, entry.dex, entry.shiny, "Normal");
+  }
+}
+
+function applySilhouetteClass(revealed, shiny) {
+  const useSil = !revealed && SAVE.silhouetteUntil5;
+  const silClass = shiny ? "silhouette-shiny" : "silhouette";
+  ["spriteCanvas", "spriteFallbackImg", "battlePortrait"].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove("silhouette", "silhouette-shiny");
+    if (useSil) el.classList.add(silClass);
+  });
+}
+
+/* =========================================================================
+   8. PIXEL-ART ANIMATED BIOME BACKGROUNDS
+   ========================================================================= */
+const bgCanvas = document.getElementById("bgCanvas");
+const bgCtx = bgCanvas.getContext("2d");
+const spCanvas = document.getElementById("spriteCanvas");
+const spCtx = spCanvas.getContext("2d");
+
+const BIOME_PALETTES = {
+  kanto:  { sky1:"#4ea8de", sky2:"#90e0ef", hill1:"#52b788", hill2:"#2d6a4f", ground:"#74c69d", path:"#e9d8a6", accent:"#ff595e" },
+  johto:  { sky1:"#e07a5f", sky2:"#f2cc8f", hill1:"#bc6c25", hill2:"#6c584c", ground:"#dda15e", path:"#fefae0", accent:"#e63946" },
+  hoenn:  { sky1:"#0077b6", sky2:"#90e0ef", hill1:"#00b4d8", hill2:"#0096c7", ground:"#f4d35e", path:"#faf0ca", accent:"#ffffff" },
+  sinnoh: { sky1:"#5e60ce", sky2:"#a9def9", hill1:"#adb5bd", hill2:"#6c757d", ground:"#e9ecef", path:"#ced4da", accent:"#ffffff" },
+  unova:  { sky1:"#1d3557", sky2:"#457b9d", hill1:"#2b2d42", hill2:"#1b263b", ground:"#415a77", path:"#778da9", accent:"#ffd166" },
+  kalos:  { sky1:"#7209b7", sky2:"#f72585", hill1:"#480ca8", hill2:"#3a0ca3", ground:"#560bad", path:"#cdb4db", accent:"#ffb703" },
+  alola:  { sky1:"#ff5400", sky2:"#ffbd00", hill1:"#ff6d00", hill2:"#0077b6", ground:"#f4a261", path:"#ffe5b4", accent:"#06d6a0" },
+  galar:  { sky1:"#240046", sky2:"#5a189a", hill1:"#386641", hill2:"#2b9348", ground:"#55a630", path:"#a7c957", accent:"#e0aaff" },
+  paldea: { sky1:"#03045e", sky2:"#00b4d8", hill1:"#3c096c", hill2:"#240046", ground:"#4cc9f0", path:"#90e0ef", accent:"#ff006e" }
+};
+
+const BG_PARTICLES = Array.from({ length: 34 }, (_, i) => ({
+  x: (i * 37) % 240, y: (i * 23) % 90,
+  speed: 0.15 + (i % 5) * 0.08, size: (i % 3 === 0) ? 2 : 1, phase: i * 0.7
+}));
+
+function drawBackground(time) {
+  const meta = LEVEL_META[SAVE.currentLevel - 1];
+  const isGB = SAVE.equipped.theme === "gameboy";
+  const pal = isGB
+    ? { sky1:"#9bbc0f", sky2:"#8bac0f", hill1:"#306230", hill2:"#0f380f", ground:"#8bac0f", path:"#9bbc0f", accent:"#0f380f" }
+    : (BIOME_PALETTES[meta.biome] || BIOME_PALETTES.kanto);
+  const w = bgCanvas.width, h = bgCanvas.height;
+
+  const bands = 6;
+  for (let i = 0; i < bands; i++) {
+    bgCtx.fillStyle = (meta.shiny && !isGB)
+      ? (i < 3 ? "#130b29" : i < 5 ? "#29154d" : "#4a1f6e")
+      : (i < 3 ? pal.sky1 : pal.sky2);
+    bgCtx.fillRect(0, Math.floor((h * 0.6 / bands) * i), w, Math.ceil(h * 0.6 / bands) + 1);
+  }
+
+  bgCtx.fillStyle = isGB ? "#0f380f" : (meta.shiny ? "#ffd166" : "#fff3b0");
+  bgCtx.fillRect(190, 12, 16, 16);
+  bgCtx.fillStyle = isGB ? "#9bbc0f" : (meta.shiny ? "#fff8d6" : "#ffffff");
+  bgCtx.fillRect(193, 15, 10, 10);
+
+  bgCtx.fillStyle = isGB ? "rgba(15,56,15,0.25)" : (meta.shiny ? "rgba(255,209,102,0.25)" : "rgba(255,255,255,0.65)");
+  for (let c = 0; c < 4; c++) {
+    const cx = Math.floor(((time * 0.006 * (c % 2 ? 1 : 0.7)) + c * 68) % (w + 40)) - 30;
+    const cy = 10 + (c % 3) * 11;
+    bgCtx.fillRect(cx, cy, 24, 6);
+    bgCtx.fillRect(cx + 5, cy - 3, 14, 3);
+  }
+
+  bgCtx.fillStyle = (meta.shiny && !isGB) ? "#2e1c59" : pal.hill2;
+  for (let x = 0; x < w; x += 6) {
+    const hh = Math.floor(14 + Math.sin(x * 0.05) * 8 + Math.cos(x * 0.025) * 6);
+    bgCtx.fillRect(x, 62 - hh, 6, hh + 4);
+  }
+  bgCtx.fillStyle = (meta.shiny && !isGB) ? "#3f2775" : pal.hill1;
+  for (let x = 0; x < w; x += 4) {
+    const hh = Math.floor(8 + Math.sin(x * 0.08 + 2) * 5);
+    bgCtx.fillRect(x, 66 - hh, 4, hh + 4);
+  }
+
+  bgCtx.fillStyle = (meta.shiny && !isGB) ? "#241942" : pal.ground;
+  bgCtx.fillRect(0, 64, w, h - 64);
+
+  bgCtx.fillStyle = (meta.shiny && !isGB) ? "#4d3580" : pal.path;
+  bgCtx.fillRect(72, 76, 96, 16);
+  bgCtx.fillRect(80, 73, 80, 22);
+  bgCtx.fillStyle = (meta.shiny && !isGB) ? "#ffd166" : "rgba(255,255,255,0.28)";
+  bgCtx.fillRect(84, 75, 72, 2);
+
+  const sway = Math.sin(time * 0.004) > 0 ? 1 : 0;
+  for (let t = 0; t < 14; t++) {
+    const tx = (t * 19 + 7) % w;
+    if (tx > 66 && tx < 174) continue;
+    const ty = 69 + (t % 4) * 6;
+    bgCtx.fillStyle = (meta.shiny && !isGB) ? "#c77dff" : pal.hill2;
+    bgCtx.fillRect(tx, ty, 2, 5);
+    bgCtx.fillRect(tx + 2 + sway, ty + 1, 2, 4);
+    if (t % 3 === 0) {
+      bgCtx.fillStyle = (meta.shiny && !isGB) ? "#ffd166" : pal.accent;
+      bgCtx.fillRect(tx + 1, ty - 1, 2, 2);
+    }
+  }
+
+  BG_PARTICLES.forEach(p => {
+    let px = p.x, py = p.y;
+    if (meta.biome === "sinnoh") {
+      py = (p.y + time * 0.02 * p.speed * 4) % 90;
+      px = (p.x + Math.sin(time * 0.003 + p.phase) * 4 + w) % w;
+      bgCtx.fillStyle = isGB ? "#0f380f" : "#ffffff";
+      bgCtx.fillRect(Math.floor(px), Math.floor(py), p.size, p.size);
+    } else if (meta.shiny) {
+      const blink = Math.sin(time * 0.006 + p.phase);
+      if (blink > 0.2) {
+        bgCtx.fillStyle = isGB ? "#0f380f" : (blink > 0.75 ? "#ffffff" : "#ffd166");
+        bgCtx.fillRect(Math.floor(px), Math.floor(py * 0.75), p.size, p.size);
+      }
+    } else if (["kalos","unova","galar","paldea"].includes(meta.biome)) {
+      px = (p.x + Math.sin(time * 0.002 + p.phase) * 6 + w) % w;
+      py = (p.y + Math.cos(time * 0.002 + p.phase) * 4 + 80) % 80;
+      bgCtx.fillStyle = pal.accent;
+      bgCtx.fillRect(Math.floor(px), Math.floor(py), 1, 1);
+    }
+  });
+}
+
+let lastFrameTime = performance.now();
+function mainRenderLoop(now) {
+  const dt = Math.min(100, now - lastFrameTime);
+  lastFrameTime = now;
+
+  drawBackground(now);
+
+  if (activeSprite) {
+    activeSprite.elapsed += dt;
+    const frameDurMs = (activeSprite.durations[activeSprite.frameIdx] || 6) * (1000 / 60);
+    if (activeSprite.elapsed >= frameDurMs) {
+      activeSprite.elapsed -= frameDurMs;
+      activeSprite.frameIdx = (activeSprite.frameIdx + 1) % activeSprite.frames;
+    }
+    spCtx.clearRect(0, 0, spCanvas.width, spCanvas.height);
+    spCtx.imageSmoothingEnabled = false;
+    const { img, fw, fh, frameIdx } = activeSprite;
+    const scale = Math.max(2, Math.min(4, Math.floor(116 / Math.max(fw, fh))));
+    const dw = fw * scale, dh = fh * scale;
+    spCtx.drawImage(img, frameIdx * fw, 0, fw, fh, Math.floor((spCanvas.width - dw) / 2), Math.floor(spCanvas.height - dh - 4), dw, dh);
+  }
+
+  updateTimer(dt);
+  requestAnimationFrame(mainRenderLoop);
+}
+
+/* =========================================================================
+   9. CORE GAMEPLAY, COMBO MULTIPLIER (x2/x3/x5), CRIT (<3.5s) & ACHIEVEMENTS
+   ========================================================================= */
+let currentEntry = null;
+let lastEntryUid = null;
+let isPaused = false;
+let isAnimating = false;
+let timeLeft = 12;
+let timeMax = 12;
+let activeElapsedSec = 0; // Tracks exact speed for <3.5s Critical Hit!
+let warnTicked = false;
+
+function getComboMultiplier(streak) {
+  if (streak >= 15) return 5;
+  if (streak >= 7) return 3;
+  if (streak >= 3) return 2;
+  return 1;
+}
+
+function getEquippedBallClass() {
+  const b = COSMETICS.balls.find(x => x.id === SAVE.equipped.ball) || COSMETICS.balls[0];
+  return b.cls;
+}
+
+function getLevelPoolInfo(levelId) {
+  const entries = LEVEL_MAP[levelId] || [];
+  const seen = entries.filter(e => getProg(e.uid).seen);
+  const captured = entries.filter(e => isCaptured(e.uid));
+  const activeUncaptured = seen.filter(e => !isCaptured(e.uid));
+  const unseen = entries.filter(e => !getProg(e.uid).seen);
+  return { entries, seen, captured, activeUncaptured, unseen };
+}
+
+function pickNextEntry(forceDiscover = false) {
+  const info = getLevelPoolInfo(SAVE.currentLevel);
+  if (!info.entries.length) return null;
+
+  if (info.unseen.length > 0) {
+    if (forceDiscover || info.seen.length === 0 || info.activeUncaptured.length < 4) {
+      return info.unseen[0];
+    }
+    if (info.activeUncaptured.length < 7 && Math.random() < 0.25) {
+      return info.unseen[0];
+    }
+  }
+
+  let candidates = info.seen.filter(e => e.uid !== lastEntryUid);
+  if (!candidates.length) candidates = info.seen;
+
+  const weighted = [];
+  candidates.forEach(e => {
+    const p = getProg(e.uid);
+    const weight = p.count < 5 ? (7 - p.count) : 1;
+    for (let i = 0; i < weight; i++) weighted.push(e);
+  });
+  return weighted[Math.floor(Math.random() * weighted.length)];
+}
+
+function startEncounter(specificEntry = null, forceDiscover = false) {
+  const entry = specificEntry || pickNextEntry(forceDiscover);
+  if (!entry) return;
+
+  currentEntry = entry;
+  lastEntryUid = entry.uid;
+  isAnimating = false;
+  warnTicked = false;
+  activeElapsedSec = 0;
+
+  const prog = getProg(entry.uid);
+  const isFirstTime = !prog.seen;
+  const captured = prog.count >= 5;
+
+  const meta = LEVEL_META[SAVE.currentLevel - 1];
+  document.getElementById("arenaWrapper").classList.toggle("shiny-arena", meta.shiny);
+  document.getElementById("kanjiCard").classList.toggle("shiny", meta.shiny);
+  document.getElementById("portraitFrame").classList.toggle("shiny", meta.shiny);
+
+  document.getElementById("kanjiChar").textContent = entry.kanji;
+  document.getElementById("kanjiFurigana").textContent = entry.readings[0] || "";
+  document.getElementById("kanjiRomajiHint").textContent =
+    (SAVE.furigana && SAVE.romajiHint) ? hiraganaToRomaji(entry.readings[0] || "") : "";
+  updateFuriganaUI();
+
+  document.getElementById("pokeName").textContent =
+    (captured || !SAVE.silhouetteUntil5)
+      ? `${entry.shiny ? "★ " : ""}${entry.poke.toUpperCase()}`
+      : `${entry.shiny ? "★ " : ""}??? (#${pad4(entry.dex)})`;
+
+  renderMasteryPips(prog.count);
+  setPortraitWithFallback(document.getElementById("battlePortrait"), entry.dex, entry.shiny, "Normal");
+  displayPokemonSprite(entry, captured);
+
+  const inp = document.getElementById("answerInput");
+  inp.value = "";
+  document.getElementById("kanaPreview").textContent = "";
+  document.getElementById("critIndicator").classList.remove("expired");
+
+  setDialogue(
+    SAVE.inputMode === "es"
+      ? `¡Un ${captured ? entry.poke : "Pokémon misterioso"} apareció! Escribe el significado en ESPAÑOL.`
+      : `¡Un ${captured ? entry.poke : "Pokémon misterioso"} apareció! Escribe la lectura en JAPONÉS (o Romaji).`,
+    ""
+  );
+
+  timeMax = SAVE.timerSeconds;
+  timeLeft = timeMax;
+  updateTimerVisual();
+  updateTopHUD();
+
+  if (isFirstTime) {
+    prog.seen = true;
+    prog.lastSeen = Date.now();
+    persistSave();
+    updateTopHUD();
+    openDiscoveryModal(entry);
+  } else {
+    isPaused = false;
+    SFX.encounter();
+    setTimeout(() => inp.focus(), 40);
+  }
+}
+
+function renderMasteryPips(count) {
+  const wrap = document.getElementById("masteryPips");
+  wrap.innerHTML = "";
+  const ballCls = getEquippedBallClass();
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement("div");
+    const filled = i < count;
+    d.className = "pip" + (filled ? ` ball-style ${ballCls} ${count >= 5 ? "mastered" : "filled"}` : "");
+    wrap.appendChild(d);
+  }
+}
+
+function openDiscoveryModal(entry) {
+  isPaused = true;
+  SFX.discover();
+  renderBuddy("Inspired", "¡Un Kanji nuevo! ✨");
+
+  document.getElementById("discLevelBadge").textContent = `NV. ${entry.level}${entry.shiny ? " ★" : ""}`;
+  document.getElementById("discKanji").textContent = entry.kanji;
+  document.getElementById("discReading").textContent = entry.readings.join(" · ");
+  document.getElementById("discRomaji").textContent = entry.readings.map(hiraganaToRomaji).join(" · ");
+  document.getElementById("discMeaning").textContent = entry.meanings[0].toUpperCase();
+  document.getElementById("discSynonyms").textContent =
+    entry.meanings.length > 1
+      ? `También acepta: ${entry.meanings.slice(1).join(", ")}`
+      : `Lectura principal: ${entry.readings[0]}`;
+  document.getElementById("discPokeName").textContent =
+    `${entry.shiny ? "★ " : ""}#${pad4(entry.dex)} ${SAVE.silhouetteUntil5 ? "???" : entry.poke}`;
+
+  const discImg = document.getElementById("discPortrait");
+  discImg.classList.remove("silhouette", "silhouette-shiny");
+  if (SAVE.silhouetteUntil5) discImg.classList.add(entry.shiny ? "silhouette-shiny" : "silhouette");
+  setPortraitWithFallback(discImg, entry.dex, entry.shiny, "Normal");
+
+  document.getElementById("discoveryModal").classList.add("open");
+  setTimeout(() => document.getElementById("btnDiscConfirm").focus(), 50);
+}
+
+function closeDiscoveryModal() {
+  document.getElementById("discoveryModal").classList.remove("open");
+  isPaused = false;
+  activeElapsedSec = 0; // Fresh critical timer once ready!
+  SFX.click();
+  setTimeout(() => document.getElementById("answerInput").focus(), 40);
+}
+
+function checkAnswerMatch(rawInput, entry) {
+  if (!rawInput.trim()) return false;
+  if (SAVE.inputMode === "es") {
+    const clean = normalizeSpanish(rawInput);
+    const allMeanings = [...entry.meanings, ...(entry.extraMeanings || [])];
+    return allMeanings.some(m => normalizeSpanish(m) === clean);
+  } else {
+    const raw = rawInput.trim();
+    if (raw === entry.kanji) return true;
+    const asKana = katakanaToHiragana(raw);
+    const fromRomaji = romajiToHiragana(raw);
+    return entry.readings.some(r => {
+      const rRom = hiraganaToRomaji(r);
+      return r === asKana || r === fromRomaji || rRom === raw.toLowerCase().trim();
+    });
+  }
+}
+
+function submitAnswer() {
+  if (!currentEntry || isPaused || isAnimating) return;
+  const val = document.getElementById("answerInput").value;
+  if (!val.trim()) return;
+  if (checkAnswerMatch(val, currentEntry)) handleCorrectCapture();
+  else handleWrongAnswer();
+}
+
+function handleCorrectCapture() {
+  isAnimating = true;
+  const entry = currentEntry;
+  const prog = getProg(entry.uid);
+  const wasCaptured = prog.count >= 5;
+
+  prog.count = Math.min(5, prog.count + 1);
+  prog.lastSeen = Date.now();
+  SAVE.streak++;
+  if (SAVE.streak > SAVE.bestStreak) SAVE.bestStreak = SAVE.streak;
+
+  // Track stats for Achievements
+  SAVE.stats.hits++;
+  if (SAVE.inputMode === "jp") SAVE.stats.jpHits++;
+  if (!SAVE.furigana) {
+    SAVE.stats.noFuriStreak++;
+    if (SAVE.stats.noFuriStreak > SAVE.stats.bestNoFuriStreak) SAVE.stats.bestNoFuriStreak = SAVE.stats.noFuriStreak;
+  } else {
+    SAVE.stats.noFuriStreak = 0;
+  }
+  if (!SAVE.stats.levelsPlayed.includes(entry.level)) SAVE.stats.levelsPlayed.push(entry.level);
+
+  // Combo Multiplier & Critical Hit (< 3.5s)
+  const mult = getComboMultiplier(SAVE.streak);
+  const isCrit = activeElapsedSec <= 3.5;
+  if (isCrit) SAVE.stats.crits++;
+
+  const justCaptured = !wasCaptured && prog.count === 5;
+  const baseCoins = 10 + (entry.shiny ? 10 : 0);
+  const critCoins = isCrit ? 15 : 0;
+  const captureBonusCoins = justCaptured ? (entry.shiny ? 100 : 50) : 0;
+  const coinsGain = (baseCoins + critCoins) * mult + captureBonusCoins;
+
+  const baseXp = (justCaptured ? 150 : 35) + (entry.shiny ? 40 : 0) + (isCrit ? 25 : 0);
+  const xpGain = baseXp * mult;
+
+  SAVE.coins += coinsGain;
+  SAVE.xp += xpGain;
+  persistSave();
+
+  renderMasteryPips(prog.count);
+  updateTopHUD();
+
+  // Equipped Pokeball + Sprite Shake + Equipped Particles!
+  const ball = document.getElementById("thrownBall");
+  const holder = document.getElementById("spriteHolder");
+  ball.className = `thrown-ball ball-style ${getEquippedBallClass()}`;
+  ball.style.display = "block";
+  ball.classList.add("anim-wobble");
+
+  holder.classList.remove("anim-shake", "anim-hit");
+  void holder.offsetWidth;
+  holder.classList.add("anim-shake", "anim-hit");
+
+  spawnEquippedParticles(justCaptured ? 24 : (isCrit ? 16 : 10));
+
+  if (justCaptured) {
+    SFX.capture();
+    applySilhouetteClass(true, entry.shiny);
+    if (activeSprite && activeSprite.shinyTint) document.getElementById("spriteCanvas").classList.add("shiny-tint");
+    document.getElementById("pokeName").textContent = `${entry.shiny ? "★ " : ""}${entry.poke.toUpperCase()} ¡CAPTURADO!`;
+    setPortraitWithFallback(document.getElementById("battlePortrait"), entry.dex, entry.shiny, "Joyous");
+    renderBuddy("Joyous", `¡${entry.poke} se unió! 🎉`);
+    spawnFloatMsg(`★ ¡${entry.poke.toUpperCase()} CAPTURADO! +${coinsGain}🪙 ★`, "#ffd166");
+    setDialogue(
+      `🎉 ¡DOMINADO 5/5! 「${entry.kanji}」 (${entry.meanings[0]}) · +${coinsGain}🪙 +${xpGain} XP${isCrit ? ` · ⚡CRÍTICO (${activeElapsedSec.toFixed(1)}s)` : ""}!`,
+      "gold"
+    );
+    checkAchievements();
+    setTimeout(() => {
+      ball.style.display = "none";
+      ball.classList.remove("anim-wobble");
+      startEncounter();
+    }, 2050);
+  } else {
+    isCrit ? SFX.crit() : SFX.hit();
+    setPortraitWithFallback(document.getElementById("battlePortrait"), entry.dex, entry.shiny, "Surprised");
+    if (isCrit) {
+      renderBuddy("Inspired", `¡CRÍTICO ${activeElapsedSec.toFixed(1)}s! ⚡`);
+      spawnFloatMsg(`⚡ ¡CRÍTICO x${mult}! +${coinsGain}🪙 +${xpGain}XP`, "#ffd166");
+    } else {
+      renderBuddy("Happy", mult > 1 ? `¡Combo x${mult}! 🔥` : "¡Genial! ✨");
+      spawnFloatMsg(`${wasCaptured ? "REPASO" : `${prog.count}/5`} · +${coinsGain}🪙`, "#06d6a0");
+    }
+    setDialogue(
+      `${isCrit ? "⚡ ¡GOLPE CRÍTICO! " : "✅ ¡Bien! "}「${entry.kanji}」 = ${entry.meanings[0]} (${entry.readings[0]}) · +${coinsGain}🪙 (Combo x${mult}).`,
+      isCrit ? "gold" : "good"
+    );
+    checkAchievements();
+    setTimeout(() => {
+      ball.style.display = "none";
+      ball.classList.remove("anim-wobble");
+      startEncounter();
+    }, 1050);
+  }
+}
+
+function handleWrongAnswer() {
+  SFX.wrong();
+  SAVE.streak = 0;
+  SAVE.stats.noFuriStreak = 0;
+  persistSave();
+  updateTopHUD();
+
+  const arena = document.getElementById("arenaWrapper");
+  const holder = document.getElementById("spriteHolder");
+  arena.classList.remove("anim-screen-shake");
+  holder.classList.remove("anim-shake");
+  void arena.offsetWidth;
+  arena.classList.add("anim-screen-shake");
+  holder.classList.add("anim-shake");
+
+  setPortraitWithFallback(document.getElementById("battlePortrait"), currentEntry.dex, currentEntry.shiny, "Pain");
+  renderBuddy("Worried", "¡Casi! ¡Tú puedes!");
+  spawnFloatMsg("¡FALLO! INTENTA OTRA VEZ", "#ef476f");
+  setDialogue(
+    SAVE.inputMode === "es"
+      ? `❌ No es correcto... (Pista: empieza por "${currentEntry.meanings[0][0].toUpperCase()}...")`
+      : `❌ No es esa lectura... (Pista: empieza por "${currentEntry.readings[0][0]}...")`,
+    "bad"
+  );
+  document.getElementById("answerInput").select();
+}
+
+function handleTimeOut(skipped = false) {
+  if (isAnimating || !currentEntry) return;
+  isAnimating = true;
+  SFX.flee();
+  SAVE.streak = 0;
+  SAVE.stats.noFuriStreak = 0;
+  persistSave();
+  updateTopHUD();
+
+  const entry = currentEntry;
+  renderBuddy("Sad", "¡La próxima cae!");
+  spawnFloatMsg(skipped ? "💨 SALTADO" : "⏰ ¡SE ESCAPÓ!", "#ffd166");
+  setDialogue(
+    `💨 ${skipped ? "Saltaste el encuentro." : "¡Se acabó el tiempo!"} 「${entry.kanji}」 (${entry.readings[0]} / ${hiraganaToRomaji(entry.readings[0])}) = "${entry.meanings.join(", ")}".`,
+    "bad"
+  );
+  setTimeout(() => startEncounter(), 1850);
+}
+
+function skipEncounter() { if (!isPaused && !isAnimating) handleTimeOut(true); }
+
+function forceNewKanji() {
+  if (isAnimating) return;
+  const info = getLevelPoolInfo(SAVE.currentLevel);
+  if (!info.unseen.length) {
+    setDialogue("🌟 ¡Ya descubriste TODOS los Kanjis de este nivel! Prueba otro en 🗺️ NIVELES.", "gold");
+    return;
+  }
+  startEncounter(null, true);
+}
+
+function updateTimer(dt) {
+  if (isPaused || isAnimating || !currentEntry) return;
+  activeElapsedSec += dt / 1000;
+  document.getElementById("critIndicator").classList.toggle("expired", activeElapsedSec > 3.5);
+
+  if (timeMax <= 0) return;
+  timeLeft -= dt / 1000;
+  if (timeLeft <= 3.1 && !warnTicked) {
+    warnTicked = true;
+    SFX.tick();
+    renderBuddy("Surprised", "¡Rápido! ⏱️");
+  }
+  if (timeLeft <= 0) {
+    timeLeft = 0;
+    updateTimerVisual();
+    handleTimeOut(false);
+    return;
+  }
+  updateTimerVisual();
+}
+
+function updateTimerVisual() {
+  const lbl = document.getElementById("timerLabel");
+  const fill = document.getElementById("timerFill");
+  if (timeMax <= 0) {
+    lbl.textContent = "⏱️ ZEN ∞";
+    fill.style.width = "100%";
+    fill.className = "timer-fill";
+    return;
+  }
+  const pct = Math.max(0, (timeLeft / timeMax) * 100);
+  lbl.textContent = `⏱️ ${timeLeft.toFixed(1)}s`;
+  fill.style.width = pct + "%";
+  fill.className = "timer-fill" + (pct < 28 ? " danger" : pct < 55 ? " warn" : "");
+}
+
+/* =========================================================================
+   10. ACHIEVEMENTS ENGINE & RETRO TOAST QUEUE
+   ========================================================================= */
+const toastQueue = [];
+let toastBusy = false;
+
+function queueAchievementToast(ach) {
+  toastQueue.push(ach);
+  if (!toastBusy) showNextToast();
+}
+
+function showNextToast() {
+  if (!toastQueue.length) { toastBusy = false; return; }
+  toastBusy = true;
+  const ach = toastQueue.shift();
+  SFX.achievement();
+
+  const el = document.getElementById("achToast");
+  document.getElementById("achToastIcon").textContent = ach.icon;
+  document.getElementById("achToastTitle").textContent = `🏆 ¡LOGRO: ${ach.name.toUpperCase()}!`;
+  document.getElementById("achToastSub").textContent =
+    `+${ach.coins}🪙` + (ach.reward ? ` · ¡Desbloqueado: ${ach.reward.label}!` : "");
+
+  el.classList.add("show");
+  setTimeout(() => {
+    el.classList.remove("show");
+    setTimeout(showNextToast, 320);
+  }, 3400);
+}
+
+function checkAchievements(silent = false) {
+  let anyNew = false;
+  ACHIEVEMENTS.forEach(a => {
+    if (SAVE.achievements[a.id]) return;
+    if (a.check(SAVE)) {
+      SAVE.achievements[a.id] = Date.now();
+      SAVE.coins += a.coins;
+      if (a.reward && !SAVE.owned[a.reward.cat].includes(a.reward.id)) {
+        SAVE.owned[a.reward.cat].push(a.reward.id);
+      }
+      anyNew = true;
+      if (!silent) queueAchievementToast(a);
+    }
+  });
+  if (anyNew) {
+    persistSave();
+    updateTopHUD();
+  }
+}
+
+/* =========================================================================
+   11. 5 EQUIPPED PARTICLE EFFECTS & VISUAL FX
+   ========================================================================= */
+function setDialogue(msg, tone = "") {
+  const el = document.getElementById("dialogueText");
+  el.textContent = msg;
+  el.className = "dialogue-text" + (tone ? " " + tone : "");
+}
+
+function spawnFloatMsg(text, color) {
+  const arena = document.getElementById("arenaWrapper");
+  const el = document.createElement("div");
+  el.className = "float-msg";
+  el.textContent = text;
+  el.style.color = color;
+  arena.appendChild(el);
+  setTimeout(() => el.remove(), 1280);
+}
+
+function spawnEquippedParticles(count) {
+  const arena = document.getElementById("arenaWrapper");
+  const style = SAVE.equipped.particle || "stars";
+  const rainbowColors = ["#ff595e","#ffca3a","#8ac926","#1982c4","#6a4c93","#ff9ebb"];
+
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement("div");
+    p.className = "fx-particle";
+    p.style.left = "50%";
+    p.style.bottom = "92px";
+
+    let glyph = "★", color = "#ffd166";
+    if (style === "stars") { glyph = i % 2 ? "★" : "✦"; color = i % 2 ? "#ffd166" : "#06d6a0"; }
+    else if (style === "sakura") { glyph = "🌸"; color = "#ff9ebb"; }
+    else if (style === "thunder") { glyph = "⚡"; color = i % 2 ? "#ffe600" : "#4cc9f0"; }
+    else if (style === "dragon") { glyph = "🔥"; color = i % 2 ? "#ff6b35" : "#4cc9f0"; }
+    else if (style === "rainbow") { glyph = "✦"; color = rainbowColors[i % rainbowColors.length]; }
+
+    p.textContent = glyph;
+    p.style.color = color;
+    p.style.textShadow = `0 0 8px ${color}`;
+    arena.appendChild(p);
+
+    const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4);
+    const dist = 50 + Math.random() * 95;
+    const tx = Math.cos(angle) * dist;
+    const ty = style === "dragon" ? -(55 + Math.random() * 110) : (-Math.sin(angle) * dist - 20);
+    const rot = (Math.random() - 0.5) * 360;
+
+    p.animate([
+      { transform: "translate(0,0) scale(1.1) rotate(0deg)", opacity: 1 },
+      { transform: `translate(${tx}px, ${ty}px) scale(0.35) rotate(${rot}deg)`, opacity: 0 }
+    ], { duration: 700 + Math.random() * 350, easing: "ease-out" });
+
+    setTimeout(() => p.remove(), 1100);
+  }
+}
+
+/* =========================================================================
+   12. HUD, THEME, TYPOGRAPHY & QUICK TOGGLES
+   ========================================================================= */
+function applyCosmetics() {
+  // Theme
+  document.body.setAttribute("data-theme", SAVE.equipped.theme || "explorer");
+  // Kanji Typography (clean Noto Sans JP vs Pixel DotGothic16)
+  document.body.classList.toggle("kanji-pixel", !SAVE.cleanKanjiFont);
+  // Header Pokeball Icon
+  const hdrBall = document.getElementById("headerBallIcon");
+  hdrBall.className = `pokeball-icon ball-style ${getEquippedBallClass()}`;
+  // Buddy
+  renderBuddy("Normal");
+  if (currentEntry) renderMasteryPips(getProg(currentEntry.uid).count);
+}
+
+function updateTopHUD() {
+  const totalCaptured = countCaptured(false);
+  document.getElementById("statCaptured").textContent = totalCaptured;
+  document.getElementById("statTotal").textContent = KANJI_DB.length;
+  document.getElementById("statCoins").textContent = SAVE.coins;
+  document.getElementById("statStreak").textContent = SAVE.streak;
+  document.getElementById("statTrainerLv").textContent = Math.floor(SAVE.xp / 250) + 1;
+  document.getElementById("statAchCount").textContent = Object.keys(SAVE.achievements).length;
+
+  const mult = getComboMultiplier(SAVE.streak);
+  const cb = document.getElementById("comboBadge");
+  cb.textContent = `x${mult}`;
+  cb.className = "combo-badge" + (mult >= 5 ? " x5" : mult >= 3 ? " x3" : mult >= 2 ? " x2" : "");
+
+  document.getElementById("critRecordText").textContent =
+    `⚡ Críticos: ${SAVE.stats.crits} · Mejor racha: ${SAVE.bestStreak}`;
+
+  const meta = LEVEL_META[SAVE.currentLevel - 1];
+  const info = getLevelPoolInfo(SAVE.currentLevel);
+
+  const badge = document.getElementById("levelBadge");
+  badge.textContent = `NV. ${meta.id}${meta.shiny ? " ★" : ""}`;
+  badge.className = "level-badge" + (meta.shiny ? " shiny" : "");
+
+  document.getElementById("levelName").textContent = `GEN ${meta.gen}: ${meta.region.toUpperCase()}`;
+  document.getElementById("levelSub").textContent =
+    `${meta.jlpt} — ${meta.desc} (${info.captured.length}/${info.entries.length} capturados)`;
+  document.getElementById("poolStatus").textContent =
+    `En práctica: ${info.activeUncaptured.length} | Descubiertos: ${info.seen.length}/${info.entries.length}`;
+
+  document.getElementById("btnSound").textContent = SAVE.sound ? "🔊" : "🔇";
+  updateInputModeUI();
+  updateFuriganaUI();
+}
+
+function updateFuriganaUI() {
+  const btn = document.getElementById("btnFurigana");
+  btn.textContent = SAVE.furigana ? "あ FURIGANA: ON" : "あ FURIGANA: OFF";
+  btn.className = "btn btn-toggle " + (SAVE.furigana ? "active" : "inactive");
+  document.getElementById("kanjiFurigana").classList.toggle("hidden", !SAVE.furigana);
+  if (currentEntry) {
+    document.getElementById("kanjiRomajiHint").textContent =
+      (SAVE.furigana && SAVE.romajiHint) ? hiraganaToRomaji(currentEntry.readings[0] || "") : "";
+  }
+}
+
+function toggleFurigana() {
+  SAVE.furigana = !SAVE.furigana;
+  persistSave(); SFX.click(); updateFuriganaUI();
+  document.getElementById("answerInput").focus();
+}
+
+function updateInputModeUI() {
+  const btn = document.getElementById("btnInputMode");
+  const inp = document.getElementById("answerInput");
+  if (SAVE.inputMode === "es") {
+    btn.textContent = "🇪🇸 ESPAÑOL";
+    btn.className = "btn btn-purple";
+    inp.placeholder = "Escribe el significado en español y pulsa ENTER...";
+    document.getElementById("kanaPreview").textContent = "";
+  } else {
+    btn.textContent = "🇯🇵 日本語";
+    btn.className = "btn btn-green";
+    inp.placeholder = "Escribe en Hiragana, Katakana o Romaji (ej: mizu)...";
+  }
+}
+
+function toggleInputMode() {
+  SAVE.inputMode = SAVE.inputMode === "es" ? "jp" : "es";
+  persistSave(); SFX.click(); updateInputModeUI();
+  document.getElementById("answerInput").focus();
+}
+
+function toggleSound() {
+  SAVE.sound = !SAVE.sound;
+  persistSave(); updateTopHUD();
+  if (SAVE.sound) SFX.click();
+}
+
+function togglePause() {
+  if (document.getElementById("discoveryModal").classList.contains("open")) return;
+  isPaused = !isPaused;
+  document.getElementById("btnPause").textContent = isPaused ? "▶️" : "⏸️";
+  setDialogue(isPaused ? "⏸️ Juego en pausa. Pulsa ESC o ▶️ para continuar." : "¡Combate reanudado!", "");
+  if (!isPaused) document.getElementById("answerInput").focus();
+}
+
+/* =========================================================================
+   13. MODALS: LEVELS, KANJI-DEX, COSMETIC SHOP, ACHIEVEMENTS & SETTINGS
+   ========================================================================= */
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+  if (!document.getElementById("discoveryModal").classList.contains("open")) {
+    isPaused = false;
+    document.getElementById("btnPause").textContent = "⏸️";
+    setTimeout(() => document.getElementById("answerInput").focus(), 40);
+  }
+}
+
+// --- LEVELS ---
+function openLevelsModal() {
+  isPaused = true; SFX.click();
+  renderLevelsGrid(SAVE.currentLevel > 9 ? "shiny" : "normal");
+  document.getElementById("levelsModal").classList.add("open");
+}
+
+function renderLevelsGrid(tab) {
+  const grid = document.getElementById("levelsGrid");
+  grid.innerHTML = "";
+  LEVEL_META.filter(m => (tab === "shiny" ? m.shiny : !m.shiny)).forEach(m => {
+    const info = getLevelPoolInfo(m.id);
+    const pct = info.entries.length ? Math.round((info.captured.length / info.entries.length) * 100) : 0;
+    const card = document.createElement("div");
+    card.className = "level-card" + (m.shiny ? " shiny-card" : "") + (SAVE.currentLevel === m.id ? " active" : "");
+    card.innerHTML = `
+      <div class="level-card-top">
+        <span style="color:${m.shiny ? "#ffd166" : "#4cc9f0"}">NIVEL ${m.id}${m.shiny ? " ★" : ""}</span>
+        <span style="color:${pct === 100 ? "#06d6a0" : "#a9b4d0"}">${info.captured.length}/${info.entries.length}</span>
+      </div>
+      <div class="level-card-title">GEN ${m.gen}: ${m.region}</div>
+      <div class="level-card-meta">${m.jlpt}<br>${m.desc}</div>
+      <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+    `;
+    card.onclick = () => {
+      SAVE.currentLevel = m.id;
+      persistSave(); SFX.discover();
+      document.getElementById("levelsModal").classList.remove("open");
+      startEncounter();
+    };
+    grid.appendChild(card);
+  });
+}
+
+// --- KANJI-DEX ---
+function openDexModal() {
+  isPaused = true; SFX.click();
+  const sel = document.getElementById("dexLevelFilter");
+  sel.innerHTML = `<option value="all">Todos los niveles (${KANJI_DB.length} Kanjis)</option>`;
+  LEVEL_META.forEach(m => {
+    const o = document.createElement("option");
+    o.value = String(m.id);
+    o.textContent = `Nv.${m.id} — Gen ${m.gen} ${m.region} (${(LEVEL_MAP[m.id] || []).length})`;
+    sel.appendChild(o);
+  });
+  sel.value = String(SAVE.currentLevel);
+  document.getElementById("dexModalTitle").textContent = `📖 KANJI-DEX (${countCaptured()}/${KANJI_DB.length} CAPTURADOS)`;
+  document.getElementById("dexDetailBox").classList.remove("open");
+  renderDex();
+  document.getElementById("dexModal").classList.add("open");
+}
+
+function renderDex() {
+  const lvFilter = document.getElementById("dexLevelFilter").value;
+  const stFilter = document.getElementById("dexStatusFilter").value;
+  const q = normalizeSpanish(document.getElementById("dexSearch").value);
+  const grid = document.getElementById("dexGrid");
+  grid.innerHTML = "";
+
+  const filtered = KANJI_DB.filter(e => {
+    if (lvFilter !== "all" && String(e.level) !== lvFilter) return false;
+    const p = getProg(e.uid);
+    if (stFilter === "captured" && p.count < 5) return false;
+    if (stFilter === "progress" && !(p.seen && p.count >= 1 && p.count < 5)) return false;
+    if (stFilter === "seen" && !(p.seen && p.count === 0)) return false;
+    if (stFilter === "unseen" && p.seen) return false;
+    if (q) {
+      const hay = normalizeSpanish(`${e.kanji} ${e.poke} ${e.meanings.join(" ")} ${e.readings.join(" ")} ${e.readings.map(hiraganaToRomaji).join(" ")}`);
+      if (!hay.includes(q) && !e.kanji.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted);">No hay Kanjis que coincidan con este filtro.</div>`;
+    return;
+  }
+
+  // Cap DOM render to 250 at once when viewing "All" without search to stay silky smooth
+  const slice = filtered.slice(0, 250);
+  slice.forEach(e => {
+    const p = getProg(e.uid);
+    const cap = p.count >= 5;
+    const cell = document.createElement("div");
+    cell.className = "dex-cell" + (cap ? " captured" : "") + (e.shiny ? " shiny" : "") + (!p.seen ? " unseen" : "");
+    const pipsHtml = Array.from({ length: 5 }, (_, i) =>
+      `<span class="dex-pip ${cap ? "done" : i < p.count ? "on" : ""}"></span>`
+    ).join("");
+
+    if (!p.seen) {
+      cell.innerHTML = `
+        <div class="dex-cell-num"><span>#${pad4(e.dex)}</span><span>Nv.${e.level}${e.shiny ? "★" : ""}</span></div>
+        <div style="height:54px;display:flex;align-items:center;justify-content:center;font-family:var(--font-pixel);font-size:18px;color:#4a587d;">?</div>
+        <div class="dex-cell-kanji" style="color:#4a587d;">？</div>
+        <div class="dex-cell-es" style="color:#58678f;">Sin descubrir</div>
+        <div class="dex-pips">${pipsHtml}</div>
+      `;
+    } else {
+      cell.innerHTML = `
+        <div class="dex-cell-num"><span>#${pad4(e.dex)}</span><span>Nv.${e.level}${e.shiny ? "★" : ""}</span></div>
+        <img class="dex-cell-img pixel-art ${(!cap && SAVE.silhouetteUntil5) ? (e.shiny ? "silhouette-shiny" : "silhouette") : ""}" alt="${e.poke}">
+        <div class="dex-cell-kanji">${e.kanji}</div>
+        <div class="dex-cell-es">${e.meanings[0]}</div>
+        <div class="dex-pips">${pipsHtml}</div>
+      `;
+      setPortraitWithFallback(cell.querySelector("img"), e.dex, e.shiny, cap ? "Happy" : "Normal");
+      cell.onclick = () => showDexDetail(e);
+    }
+    grid.appendChild(cell);
+  });
+
+  if (filtered.length > 250) {
+    const note = document.createElement("div");
+    note.style.cssText = "grid-column:1/-1;text-align:center;padding:10px;color:var(--accent-yellow);";
+    note.textContent = `Mostrando 250 de ${filtered.length} resultados. Filtra por Nivel o usa el buscador para ver más.`;
+    grid.appendChild(note);
+  }
+}
+
+function showDexDetail(entry) {
+  SFX.click();
+  const p = getProg(entry.uid);
+  const cap = p.count >= 5;
+  const box = document.getElementById("dexDetailBox");
+  box.classList.add("open");
+  box.innerHTML = `
+    <div class="pmd-portrait-frame ${entry.shiny ? "shiny" : ""}" style="width:86px;height:86px;flex-shrink:0;">
+      <img id="dexDetImg" class="pixel-art ${(!cap && SAVE.silhouetteUntil5) ? (entry.shiny ? "silhouette-shiny" : "silhouette") : ""}" alt="${entry.poke}">
+    </div>
+    <div style="flex:1;min-width:200px;">
+      <div style="font-family:var(--font-pixel);font-size:11px;color:${entry.shiny ? "#ffd166" : "#4cc9f0"};">
+        #${pad4(entry.dex)} ${cap || !SAVE.silhouetteUntil5 ? entry.poke.toUpperCase() : "???"} ${entry.shiny ? "★ SHINY" : ""} · NV.${entry.level}
+      </div>
+      <div style="display:flex;align-items:baseline;gap:14px;margin:4px 0;flex-wrap:wrap;">
+        <span style="font-family:var(--font-kanji);font-weight:700;font-size:48px;line-height:1;">${entry.kanji}</span>
+        <span style="font-family:var(--font-kanji);font-size:24px;color:var(--accent-yellow);">${entry.readings.join(" · ")}</span>
+        <span style="font-size:19px;color:var(--accent-blue);">(${entry.readings.map(hiraganaToRomaji).join(", ")})</span>
+      </div>
+      <div style="font-size:21px;color:var(--accent-green);">Significados: <strong>${entry.meanings.join(", ")}</strong></div>
+      <div style="font-size:18px;color:var(--text-muted);">Progreso: <strong>${p.count}/5</strong> ${cap ? "✅ ¡CAPTURADO!" : ""}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <button class="btn btn-green" id="btnPracticeThis">🎯 PRACTICAR</button>
+      ${cap ? `<button class="btn btn-primary" id="btnSetBuddyThis">🐾 HACER COMPAÑERO</button>` : ""}
+    </div>
+  `;
+  setPortraitWithFallback(document.getElementById("dexDetImg"), entry.dex, entry.shiny, cap ? "Joyous" : "Normal");
+  document.getElementById("btnPracticeThis").onclick = () => {
+    SAVE.currentLevel = entry.level;
+    persistSave();
+    document.getElementById("dexModal").classList.remove("open");
+    startEncounter(entry);
+  };
+  if (cap) {
+    document.getElementById("btnSetBuddyThis").onclick = () => {
+      SAVE.equipped.buddy = { dex: entry.dex, poke: entry.poke, shiny: entry.shiny };
+      persistSave(); SFX.buy(); applyCosmetics();
+      renderBuddy("Joyous", `¡${entry.poke} listo! 🐾`);
+    };
+  }
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// --- SHOP & WARDROBE (4 CATEGORIES) ---
+let currentShopTab = "balls";
+function openShopModal() {
+  isPaused = true; SFX.click();
+  renderShopTab(currentShopTab);
+  document.getElementById("shopModal").classList.add("open");
+}
+
+function renderShopTab(tab) {
+  currentShopTab = tab;
+  document.getElementById("shopCoinsLabel").textContent = SAVE.coins;
+  const grid = document.getElementById("shopGrid");
+  const hint = document.getElementById("shopTabHint");
+  grid.innerHTML = "";
+
+  if (tab === "balls") {
+    hint.textContent = "Cambia la Poké Ball lanzada al capturar y los 5 indicadores de maestría.";
+    COSMETICS.balls.forEach(item => {
+      const owned = SAVE.owned.balls.includes(item.id);
+      const eq = SAVE.equipped.ball === item.id;
+      const card = document.createElement("div");
+      card.className = "shop-card" + (owned ? " owned" : "") + (eq ? " equipped" : "");
+      card.innerHTML = `
+        <div class="shop-preview"><div class="ball-style ${item.cls}" style="width:42px;height:42px;"></div></div>
+        <div class="shop-name">${item.name}</div>
+        <div class="shop-desc">${item.desc}</div>
+        ${shopActionBtn("balls", "ball", item, owned, eq)}
+      `;
+      grid.appendChild(card);
+    });
+  } else if (tab === "themes") {
+    hint.textContent = "Transforma toda la paleta de colores y estética de la interfaz.";
+    COSMETICS.themes.forEach(item => {
+      const owned = SAVE.owned.themes.includes(item.id);
+      const eq = SAVE.equipped.theme === item.id;
+      const swatches = item.colors.map(c => `<div style="background:${c}"></div>`).join("");
+      const card = document.createElement("div");
+      card.className = "shop-card" + (owned ? " owned" : "") + (eq ? " equipped" : "");
+      card.innerHTML = `
+        <div class="shop-preview"><div class="theme-swatch">${swatches}</div></div>
+        <div class="shop-name">${item.name}</div>
+        <div class="shop-desc">${item.desc}</div>
+        ${shopActionBtn("themes", "theme", item, owned, eq)}
+      `;
+      grid.appendChild(card);
+    });
+  } else if (tab === "particles") {
+    hint.textContent = "Personaliza el efecto de partículas que estalla al acertar un Kanji.";
+    COSMETICS.particles.forEach(item => {
+      const owned = SAVE.owned.particles.includes(item.id);
+      const eq = SAVE.equipped.particle === item.id;
+      const card = document.createElement("div");
+      card.className = "shop-card" + (owned ? " owned" : "") + (eq ? " equipped" : "");
+      card.innerHTML = `
+        <div class="shop-preview">${item.icon}</div>
+        <div class="shop-name">${item.name}</div>
+        <div class="shop-desc">${item.desc}</div>
+        ${shopActionBtn("particles", "particle", item, owned, eq)}
+      `;
+      grid.appendChild(card);
+    });
+  } else if (tab === "buddy") {
+    hint.textContent = "Elige a Pikachu, Eevee o cualquier Pokémon que hayas capturado (5/5) para que te anime en combate.";
+    const buddies = [
+      { dex: 25, poke: "Pikachu", shiny: false, tag: "Inicial" },
+      { dex: 133, poke: "Eevee", shiny: false, tag: "Inicial" }
+    ];
+    const seenKeys = new Set(["25_0", "133_0"]);
+    KANJI_DB.forEach(e => {
+      if (!isCaptured(e.uid)) return;
+      const k = `${e.dex}_${e.shiny ? 1 : 0}`;
+      if (seenKeys.has(k)) return;
+      seenKeys.add(k);
+      buddies.push({ dex: e.dex, poke: e.poke, shiny: e.shiny, tag: e.shiny ? "Capturado ★" : "Capturado" });
+    });
+
+    const cur = SAVE.equipped.buddy || { dex: 25, shiny: false };
+    buddies.forEach(b => {
+      const eq = cur.dex === b.dex && Boolean(cur.shiny) === Boolean(b.shiny);
+      const card = document.createElement("div");
+      card.className = "shop-card owned" + (eq ? " equipped" : "");
+      card.innerHTML = `
+        <div class="pmd-portrait-frame ${b.shiny ? "shiny" : ""}" style="width:64px;height:64px;">
+          <img class="pixel-art" alt="${b.poke}">
+        </div>
+        <div class="shop-name">${b.shiny ? "★ " : ""}${b.poke}</div>
+        <div class="shop-desc">#${pad4(b.dex)} · ${b.tag}</div>
+        <button class="btn ${eq ? "btn-green" : "btn-blue"}">${eq ? "✅ ACTIVO" : "🐾 ELEGIR"}</button>
+      `;
+      setPortraitWithFallback(card.querySelector("img"), b.dex, b.shiny, "Happy");
+      card.querySelector("button").onclick = () => selectBuddy(b.dex, b.poke, b.shiny);
+      grid.appendChild(card);
+    });
+  }
+}
+
+function shopActionBtn(cat, eqKey, item, owned, eq) {
+  if (eq) return `<button class="btn btn-green" disabled>✅ EQUIPADO</button>`;
+  if (owned) return `<button class="btn btn-blue" onclick="buyOrEquip('${cat}','${eqKey}','${item.id}',0)">EQUIPAR</button>`;
+  const canAfford = SAVE.coins >= item.price;
+  return `<button class="btn ${canAfford ? "btn-primary" : "btn-dark"}" onclick="buyOrEquip('${cat}','${eqKey}','${item.id}',${item.price})">🪙 ${item.price}</button>`;
+}
+
+function buyOrEquip(cat, eqKey, id, price) {
+  const owned = SAVE.owned[cat].includes(id);
+  if (!owned) {
+    if (SAVE.coins < price) {
+      SFX.wrong();
+      document.getElementById("shopTabHint").innerHTML =
+        `<span style="color:var(--accent-red)">❌ Te faltan ${price - SAVE.coins}🪙 Poké-Monedas. ¡Haz combos rápidos para ganar más!</span>`;
+      return;
+    }
+    SAVE.coins -= price;
+    SAVE.owned[cat].push(id);
+    SFX.buy();
+  } else {
+    SFX.click();
+  }
+  SAVE.equipped[eqKey] = id;
+  persistSave();
+  applyCosmetics();
+  checkAchievements();
+  updateTopHUD();
+  renderShopTab(currentShopTab);
+}
+
+function selectBuddy(dex, poke, shiny) {
+  SAVE.equipped.buddy = { dex, poke, shiny: Boolean(shiny) };
+  persistSave();
+  SFX.buy();
+  applyCosmetics();
+  renderBuddy("Joyous", `¡${poke} te acompaña! 🐾`);
+  renderShopTab("buddy");
+}
+
+// --- ACHIEVEMENTS MODAL (18) ---
+function openAchievementsModal() {
+  isPaused = true;
+  SFX.click();
+  checkAchievements(true);
+  const unlockedCount = Object.keys(SAVE.achievements).length;
+  document.getElementById("achModalProgress").textContent = `${unlockedCount}/${ACHIEVEMENTS.length}`;
+
+  const grid = document.getElementById("achGrid");
+  grid.innerHTML = "";
+  ACHIEVEMENTS.forEach(a => {
+    const done = Boolean(SAVE.achievements[a.id]);
+    const card = document.createElement("div");
+    card.className = "ach-card" + (done ? " unlocked" : "");
+    card.innerHTML = `
+      <div class="ach-icon">${done ? a.icon : "🔒"}</div>
+      <div>
+        <div class="ach-name">${a.name} ${done ? "✅" : ""}</div>
+        <div class="ach-desc">${a.desc}</div>
+        <div class="ach-rew">Premio: +${a.coins}🪙${a.reward ? ` + ${a.reward.label}` : ""}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  document.getElementById("achievementsModal").classList.add("open");
+}
+
+// --- SETTINGS & SAVE MODAL ---
+function openSettingsModal() {
+  isPaused = true;
+  SFX.click();
+  document.getElementById("setTimer").value = String(SAVE.timerSeconds);
+  updateSettingsButtons();
+  const cacheInfo = document.getElementById("dictCacheInfo");
+  if (cacheInfo) {
+    cacheInfo.textContent = `Activos ahora: ${KANJI_DB.length} Kanjis (JLPT N5–N1 + Jōyō).`;
+  }
+  document.getElementById("settingsModal").classList.add("open");
+}
+
+function updateSettingsButtons() {
+  const bFont = document.getElementById("btnSetKanjiFont");
+  bFont.textContent = SAVE.cleanKanjiFont ? "NEUTRA" : "PIXEL ART";
+  bFont.className = "btn btn-toggle " + (SAVE.cleanKanjiFont ? "active" : "inactive");
+
+  const bSil = document.getElementById("btnSetSilhouette");
+  bSil.textContent = SAVE.silhouetteUntil5 ? "ON" : "OFF";
+  bSil.className = "btn btn-toggle " + (SAVE.silhouetteUntil5 ? "active" : "inactive");
+
+  const bRom = document.getElementById("btnSetRomaji");
+  bRom.textContent = SAVE.romajiHint ? "ON" : "OFF";
+  bRom.className = "btn btn-toggle " + (SAVE.romajiHint ? "active" : "inactive");
+}
+
+function updateSettings() {
+  SAVE.timerSeconds = parseInt(document.getElementById("setTimer").value, 10);
+  timeMax = SAVE.timerSeconds;
+  timeLeft = Math.min(timeLeft, timeMax || 999);
+  persistSave();
+  updateTimerVisual();
+}
+
+function toggleKanjiFontSetting() {
+  SAVE.cleanKanjiFont = !SAVE.cleanKanjiFont;
+  persistSave();
+  SFX.click();
+  applyCosmetics();
+  updateSettingsButtons();
+}
+
+function toggleSilhouetteSetting() {
+  SAVE.silhouetteUntil5 = !SAVE.silhouetteUntil5;
+  persistSave();
+  SFX.click();
+  updateSettingsButtons();
+  if (currentEntry) applySilhouetteClass(isCaptured(currentEntry.uid), currentEntry.shiny);
+}
+
+function toggleRomajiSetting() {
+  SAVE.romajiHint = !SAVE.romajiHint;
+  persistSave();
+  SFX.click();
+  updateSettingsButtons();
+  updateFuriganaUI();
+}
+
+function exportSave() {
+  const blob = new Blob([JSON.stringify(SAVE, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `pokekanji_save_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importSave(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      SAVE = loadSave();
+      persistSave();
+      buildDatabase();
+      applyCosmetics();
+      updateTopHUD();
+      checkAchievements(true);
+      alert("✅ ¡Partida importada con éxito!");
+      closeModal("settingsModal");
+      startEncounter();
+    } catch (e) {
+      alert("❌ Archivo JSON inválido.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function importCustomKanjis() {
+  const raw = document.getElementById("customKanjiInput").value.trim();
+  if (!raw) return;
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let added = 0;
+
+  lines.forEach(line => {
+    const parts = line.split("|");
+    if (parts.length < 6) return;
+    const lv = Math.max(1, Math.min(18, parseInt(parts[0], 10) || 1));
+    const dex = Math.max(1, Math.min(1025, parseInt(parts[1], 10) || 1));
+    const poke = parts[2].trim();
+    const kanji = parts[3].trim();
+    const readings = parts[4].split(",").map(s => s.trim()).filter(Boolean);
+    const meanings = parts[5].split(",").map(s => s.trim()).filter(Boolean);
+    if (!kanji || !readings.length || !meanings.length) return;
+
+    const entry = {
+      uid: `C${lv}_${dex}_${kanji}`,
+      level: lv,
+      shiny: lv > 9,
+      dex, poke, kanji, readings, meanings, extraMeanings: []
+    };
+    SAVE.customKanjis = SAVE.customKanjis || [];
+    if (!SAVE.customKanjis.some(c => c.uid === entry.uid) && !KANJI_DB.some(e => e.uid === entry.uid)) {
+      SAVE.customKanjis.push(entry);
+      added++;
+    }
+  });
+
+  if (added > 0) {
+    persistSave();
+    buildDatabase();
+    updateTopHUD();
+    document.getElementById("customKanjiInput").value = "";
+    alert(`✅ ¡Se añadieron ${added} nuevos Kanjis a tu Kanji-Dex!`);
+  } else {
+    alert("⚠️ No se añadió ningún Kanji nuevo. Revisa el formato: nivel|dex|Pokemon|Kanji|lecturas|significados");
+  }
+}
+
+function resetSave() {
+  if (!confirm("⚠️ ¿Seguro que quieres borrar TODO tu progreso, monedas, cosméticos y logros?")) return;
+  localStorage.removeItem(SAVE_KEY);
+  SAVE = defaultSave();
+  buildDatabase();
+  applyCosmetics();
+  updateTopHUD();
+  closeModal("settingsModal");
+  startEncounter();
+}
+
+/* =========================================================================
+   14. KEYBOARD SHORTCUTS & BOOTSTRAP
+   ========================================================================= */
+document.getElementById("answerInput").addEventListener("input", (e) => {
+  if (SAVE.inputMode === "jp") {
+    const val = e.target.value;
+    document.getElementById("kanaPreview").textContent = val ? romajiToHiragana(val) : "";
+  } else {
+    document.getElementById("kanaPreview").textContent = "";
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (document.getElementById("discoveryModal").classList.contains("open")) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      closeDiscoveryModal();
+    }
+    return;
+  }
+
+  const modalIds = ["levelsModal", "dexModal", "shopModal", "achievementsModal", "settingsModal"];
+  const openModal = modalIds.find(id => document.getElementById(id).classList.contains("open"));
+  if (openModal) {
+    if (e.key === "Escape") closeModal(openModal);
+    return;
+  }
+
+  if (e.key === "Tab") {
+    e.preventDefault();
+    toggleFurigana();
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    togglePause();
+  } else if (e.key === "Enter" && document.activeElement === document.getElementById("answerInput")) {
+    e.preventDefault();
+    submitAnswer();
+  }
+});
+
+// Boot the game!
+applyCosmetics();
+updateTopHUD();
+checkAchievements(true);
+requestAnimationFrame(mainRenderLoop);
+startEncounter();
+hydrateFullKanjiDatabase(false);
+</script>
+<script src="pokekanji_expansion.js"></script>
+<script src="pokekanji_ultimate.js"></script>
+</body>
+</body>
+</html>
