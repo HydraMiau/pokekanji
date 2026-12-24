@@ -1206,270 +1206,275 @@
     link.href = getPortraitUrl(b.dex, b.shiny, "Happy");
   };
   renderBuddy("Normal");
-  /* -----------------------------------------------------------------------
-     12. ADAPTACIÓN MÓVIL: BARRA FLOTANTE DE KANJI CON TECLADO ABIERTO
+ /* -----------------------------------------------------------------------
+     12. ADAPTACIÓN MÓVIL: CAJA DE TEXTO FLOTANTE SOBRE LA ARENA DE CAPTURA
      ----------------------------------------------------------------------- */
   const mobCss = document.createElement("style");
   mobCss.textContent = `
-    .mobile-sticky-kanji {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 95;
+    :root {
+      --vv-top: 0px;
+      --vv-h: 100vh;
+    }
+
+    .mob-close-kb {
       display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px 11px;
-      background: linear-gradient(180deg, var(--panel-top) 0%, var(--panel-bot) 100%);
-      border-bottom: 4px solid var(--border-gold);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
-    }
-    .mobile-sticky-kanji.visible { display: flex; }
-
-    .mob-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-    }
-    .mob-portrait {
-      width: 48px;
-      height: 48px;
-      border-radius: 6px;
-      border: 2px solid var(--border-cream);
-      background: var(--panel-inner);
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .mob-portrait img { width: 100%; height: 100%; object-fit: cover; }
-
-    .mob-kanji-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      min-width: 0;
-    }
-    .mob-furi {
-      font-family: var(--font-kanji);
-      font-size: 14px;
-      color: var(--accent-yellow);
-      line-height: 1.1;
-      min-height: 15px;
-    }
-    .mob-furi.hidden { display: none; }
-    .mob-kanji {
-      font-family: var(--font-kanji);
-      font-weight: 700;
-      font-size: 36px;
-      line-height: 1.05;
-      color: #fff;
-      text-shadow: 2px 2px 0 #000;
-      white-space: nowrap;
     }
 
-    .mob-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .mob-meta {
-      font-family: var(--font-pixel);
-      font-size: 8px;
-      color: var(--accent-blue);
-    }
-    .mob-actions {
-      display: flex;
-      gap: 5px;
-    }
-    .mob-mini-btn {
-      background: var(--panel-inner);
-      border: 2px solid #596c9e;
-      color: #fff;
-      border-radius: 4px;
-      padding: 4px 7px;
-      font-size: 14px;
-      line-height: 1;
-      cursor: pointer;
-    }
-    .mob-timer-bar {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 5px;
-      background: rgba(0, 0, 0, 0.5);
-    }
-    .mob-timer-fill {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #06d6a0, #4cc9f0);
-      transition: width 0.1s linear;
-    }
-    .mob-timer-fill.warn { background: #ffd166; }
-    .mob-timer-fill.danger { background: #ef476f; }
+    @media (max-width: 860px) {
+      /* Estado activo al escribir en móvil: Arena full-view + Input flotante */
+      body.mobile-typing {
+        overflow: hidden;
+      }
 
-    @media (max-width: 720px) {
-      .arena-wrapper { height: 290px; }
-      .kanji-char { font-size: 52px; }
-      .top-bar { padding: 6px 10px; margin-top: 2px; }
-      .sync-strip { font-size: 14px; padding: 4px 8px; }
-      .command-panel { padding: 10px 12px; }
-      #answerInput { font-size: 20px; padding: 9px 10px; }
+      body.mobile-typing #arenaWrapper {
+        position: fixed;
+        top: var(--vv-top);
+        left: 0;
+        right: 0;
+        height: var(--vv-h);
+        z-index: 90;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        margin: 0;
+      }
+
+      body.mobile-typing .timer-container {
+        top: 8px;
+        left: 10px;
+        right: 10px;
+        gap: 6px;
+      }
+
+      body.mobile-typing .kanji-stage {
+        top: 38px;
+      }
+
+      body.mobile-typing .kanji-card {
+        padding: 4px 18px 6px;
+        min-width: 120px;
+        background: rgba(16, 22, 38, 0.88);
+      }
+
+      body.mobile-typing .kanji-furigana {
+        font-size: 16px;
+        min-height: 18px;
+      }
+
+      body.mobile-typing .kanji-char {
+        font-size: 46px;
+      }
+
+      body.mobile-typing .pokemon-stage {
+        bottom: 94px;
+      }
+
+      body.mobile-typing .sprite-holder {
+        width: 108px;
+        height: 108px;
+      }
+
+      body.mobile-typing #spriteCanvas,
+      body.mobile-typing #spriteFallbackImg {
+        max-width: 102px;
+        max-height: 102px;
+      }
+
+      body.mobile-typing .ground-shadow {
+        width: 74px;
+        height: 16px;
+        bottom: 6px;
+      }
+
+      body.mobile-typing .buddy-widget {
+        bottom: 100px;
+        right: 10px;
+      }
+
+      body.mobile-typing .buddy-frame {
+        width: 52px;
+        height: 52px;
+      }
+
+      body.mobile-typing .buddy-bubble,
+      body.mobile-typing .portrait-widget {
+        display: none;
+      }
+
+      body.mobile-typing .thrown-ball {
+        bottom: 132px;
+      }
+
+      /* Caja de comandos flotando semitransparente sobre la base de la captura */
+      body.mobile-typing .command-panel {
+        position: fixed;
+        left: 8px;
+        right: 8px;
+        top: calc(var(--vv-top) + var(--vv-h) - 92px);
+        z-index: 96;
+        padding: 7px 10px;
+        gap: 6px;
+        background: rgba(18, 24, 42, 0.86);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        border: 3px solid var(--border-gold);
+        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.55);
+      }
+
+      body.mobile-typing .dialogue-row {
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+
+      body.mobile-typing .dialogue-text {
+        font-size: 16px;
+        min-height: 18px;
+        line-height: 1.05;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      body.mobile-typing .dialogue-row > div:last-child {
+        flex-shrink: 0;
+        gap: 4px !important;
+      }
+
+      body.mobile-typing .dialogue-row button {
+        padding: 4px 6px !important;
+        font-size: 8px !important;
+      }
+
+      body.mobile-typing .input-row {
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+
+      body.mobile-typing .answer-wrap {
+        min-width: 0;
+      }
+
+      body.mobile-typing #answerInput {
+        font-size: 19px;
+        padding: 7px 10px;
+        border-width: 2px;
+      }
+
+      body.mobile-typing .input-row > button {
+        padding: 8px 12px !important;
+        font-size: 10px !important;
+        white-space: nowrap;
+      }
+
+      body.mobile-typing .controls-footer {
+        display: none;
+      }
+
+      body.mobile-typing .mob-close-kb {
+        display: inline-flex;
+      }
+    }
+
+    /* Pantallas muy bajitas con teclado abierto */
+    @media (max-width: 860px) and (max-height: 430px) {
+      body.mobile-typing .kanji-char { font-size: 38px; }
+      body.mobile-typing .sprite-holder { width: 84px; height: 84px; }
+      body.mobile-typing .buddy-widget { display: none; }
     }
   `;
   document.head.appendChild(mobCss);
 
-  // Crear la barra flotante móvil en el DOM
-  const mobBar = document.createElement("div");
-  mobBar.id = "mobileStickyKanji";
-  mobBar.className = "mobile-sticky-kanji";
-  mobBar.innerHTML = `
-    <div class="mob-left">
-      <div class="mob-portrait" id="mobPortraitFrame">
-        <img id="mobPortrait" class="pixel-art" alt="Pokémon">
-      </div>
-      <div class="mob-kanji-wrap">
-        <div class="mob-furi" id="mobFuri"></div>
-        <div class="mob-kanji" id="mobKanji">一</div>
-      </div>
-    </div>
-    <div class="mob-right">
-      <div class="mob-meta" id="mobMeta">⏱️ 12.0s · 0/5</div>
-      <div class="mob-actions">
-        <button class="mob-mini-btn" id="mobBtnTTS" title="Escuchar">🗣️</button>
-        <button class="mob-mini-btn" id="mobBtnFuri" title="Furigana">あ</button>
-        <button class="mob-mini-btn" id="mobBtnHint" title="Pista">💡</button>
-      </div>
-    </div>
-    <div class="mob-timer-bar"><div class="mob-timer-fill" id="mobTimerFill"></div></div>
-  `;
-  document.body.appendChild(mobBar);
+  // Añadir botones rápidos compactos (Furigana + Cerrar teclado) a la barra flotante
+  const cmdBtns = document.querySelector(".dialogue-row > div:last-child");
+  if (cmdBtns && !document.getElementById("btnMobCloseKb")) {
+    const fBtn = document.createElement("button");
+    fBtn.id = "btnMobQuickFuri";
+    fBtn.className = "btn btn-blue mob-close-kb";
+    fBtn.textContent = "あ";
+    fBtn.title = "Furigana ON/OFF";
+    fBtn.addEventListener("mousedown", e => e.preventDefault());
+    fBtn.onclick = () => toggleFurigana();
 
-  // Evitar que pulsar los botones rápidos cierre el teclado móvil
-  ["mobBtnTTS", "mobBtnFuri", "mobBtnHint"].forEach(id => {
-    const btn = document.getElementById(id);
+    const cBtn = document.createElement("button");
+    cBtn.id = "btnMobCloseKb";
+    cBtn.className = "btn btn-red mob-close-kb";
+    cBtn.textContent = "⬇️";
+    cBtn.title = "Bajar teclado y ver menús";
+    cBtn.onclick = () => {
+      document.getElementById("answerInput").blur();
+      document.body.classList.remove("mobile-typing");
+    };
+
+    cmdBtns.prepend(fBtn);
+    cmdBtns.appendChild(cBtn);
+  }
+
+  // Evitar que tocar CAPTURAR / PISTA / NUEVO / SALTAR cierre el teclado en móvil
+  document.querySelectorAll(".command-panel button").forEach(btn => {
+    if (btn.id === "btnMobCloseKb") return;
     btn.addEventListener("mousedown", e => e.preventDefault());
-    btn.addEventListener("touchstart", e => { e.preventDefault(); btn.click(); }, { passive: false });
   });
-  document.getElementById("mobBtnTTS").onclick = () =>
-    currentEntry && speakJapanese(currentEntry.readings[0] || currentEntry.kanji);
-  document.getElementById("mobBtnFuri").onclick = () => toggleFurigana();
-  document.getElementById("mobBtnHint").onclick = () => useProgressiveHint();
 
-  let inputFocused = false;
-  let kanjiOffscreen = false;
+  function syncVisualViewport() {
+    const vv = window.visualViewport;
+    const h = vv ? vv.height : window.innerHeight;
+    const top = vv ? vv.offsetTop : 0;
+    document.documentElement.style.setProperty("--vv-h", `${Math.round(h)}px`);
+    document.documentElement.style.setProperty("--vv-top", `${Math.round(top)}px`);
 
-  function syncMobileStickyContent() {
-    if (!currentEntry) return;
-    const prog = getProg(currentEntry.uid);
-    const cap = prog.count >= 5;
-    const len = Array.from(currentEntry.kanji).length;
-
-    const kEl = document.getElementById("mobKanji");
-    kEl.textContent = currentEntry.kanji;
-    kEl.style.fontSize = len <= 1 ? "38px" : len === 2 ? "30px" : len === 3 ? "24px" : "20px";
-
-    const fEl = document.getElementById("mobFuri");
-    const r0 = currentEntry.readings[0] || "";
-    fEl.textContent = SAVE.romajiHint ? `${r0} (${hiraganaToRomaji(r0)})` : r0;
-    fEl.classList.toggle("hidden", !SAVE.furigana);
-
-    const img = document.getElementById("mobPortrait");
-    img.classList.remove("silhouette", "silhouette-shiny");
-    if (!cap && SAVE.silhouetteUntil5) {
-      img.classList.add(currentEntry.shiny ? "silhouette-shiny" : "silhouette");
-    }
-    setPortraitWithFallback(img, currentEntry.dex, currentEntry.shiny, cap ? "Happy" : "Normal");
-    updateMobileStickyTimer();
-  }
-
-  function updateMobileStickyTimer() {
-    if (!currentEntry) return;
-    const prog = getProg(currentEntry.uid);
-    const tTxt = timeMax <= 0 ? "∞" : `${timeLeft.toFixed(1)}s`;
-    document.getElementById("mobMeta").textContent = `⏱️ ${tTxt} · ${prog.count}/5`;
-
-    const fill = document.getElementById("mobTimerFill");
-    if (timeMax <= 0) {
-      fill.style.width = "100%";
-      fill.className = "mob-timer-fill";
-    } else {
-      const pct = Math.max(0, (timeLeft / timeMax) * 100);
-      fill.style.width = pct + "%";
-      fill.className = "mob-timer-fill" + (pct < 28 ? " danger" : pct < 55 ? " warn" : "");
+    // Ajustar dinámicamente el tamaño si la palabra es un Conjunto largo en móvil
+    if (document.body.classList.contains("mobile-typing") && currentEntry) {
+      const len = Array.from(currentEntry.kanji).length;
+      const ch = document.getElementById("kanjiChar");
+      ch.style.fontSize = len <= 1 ? "46px" : len === 2 ? "38px" : len === 3 ? "30px" : "24px";
     }
   }
 
-  function updateMobileStickyVisibility() {
-    const isSmall = window.innerWidth <= 860 || (window.visualViewport && window.visualViewport.height < 520);
-    const anyModalOpen = Boolean(document.querySelector(".modal-backdrop.open"));
-    const show = !anyModalOpen && Boolean(currentEntry) && ((isSmall && inputFocused) || kanjiOffscreen);
+  function updateMobileTypingState(forceOff = false) {
+    const isMob = window.innerWidth <= 860;
+    const anyModal = Boolean(document.querySelector(".modal-backdrop.open"));
+    const focused = document.activeElement === document.getElementById("answerInput");
+    const active = !forceOff && isMob && !anyModal && focused;
 
-    mobBar.classList.toggle("visible", show);
-    if (show && window.visualViewport) {
-      // Mantiene la barra pegada arriba de la pantalla visible incluso con el teclado de iOS/Android
-      mobBar.style.top = window.visualViewport.offsetTop + "px";
-    } else {
-      mobBar.style.top = "0px";
+    document.body.classList.toggle("mobile-typing", active);
+    if (active) {
+      syncVisualViewport();
+      setTimeout(syncVisualViewport, 120);
+      setTimeout(syncVisualViewport, 320);
+    } else if (currentEntry) {
+      // Restaurar tamaño de fuente normal al salir del modo teclado
+      const len = Array.from(currentEntry.kanji).length;
+      document.getElementById("kanjiChar").style.fontSize =
+        len <= 1 ? "72px" : len === 2 ? "56px" : len === 3 ? "44px" : "34px";
     }
   }
 
-  // Detectar si la tarjeta del Kanji desaparece de la vista
-  const kanjiCardEl = document.getElementById("kanjiCard");
-  if ("IntersectionObserver" in window && kanjiCardEl) {
-    new IntersectionObserver(entries => {
-      kanjiOffscreen = !entries[0].isIntersecting;
-      updateMobileStickyVisibility();
-    }, { threshold: 0.25 }).observe(kanjiCardEl);
-  }
-
-  const ansInp = document.getElementById("answerInput");
-  ansInp.addEventListener("focus", () => {
-    inputFocused = true;
-    syncMobileStickyContent();
-    updateMobileStickyVisibility();
-    if (window.innerWidth <= 860) {
-      setTimeout(() => {
-        ansInp.scrollIntoView({ behavior: "smooth", block: "center" });
-        updateMobileStickyVisibility();
-      }, 260);
-    }
-  });
-  ansInp.addEventListener("blur", () => {
-    inputFocused = false;
-    setTimeout(updateMobileStickyVisibility, 120);
+  const ansInput = document.getElementById("answerInput");
+  ansInput.addEventListener("focus", () => updateMobileTypingState(false));
+  ansInput.addEventListener("blur", () => {
+    setTimeout(() => updateMobileTypingState(false), 140);
   });
 
   if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", updateMobileStickyVisibility);
-    window.visualViewport.addEventListener("scroll", updateMobileStickyVisibility);
+    window.visualViewport.addEventListener("resize", syncVisualViewport);
+    window.visualViewport.addEventListener("scroll", syncVisualViewport);
   }
-  window.addEventListener("scroll", updateMobileStickyVisibility, { passive: true });
+  window.addEventListener("resize", () => updateMobileTypingState(false));
 
-  // Sincronizar con el motor del juego
-  const _v4StartEncMob = startEncounter;
+  // Salir del modo flotante automáticamente cuando se abre cualquier modal (Descubrimiento, Dex, etc.)
+  const modalObs = new MutationObserver(() => {
+    if (document.querySelector(".modal-backdrop.open")) {
+      document.body.classList.remove("mobile-typing");
+    }
+  });
+  document.querySelectorAll(".modal-backdrop").forEach(m => {
+    modalObs.observe(m, { attributes: true, attributeFilter: ["class"] });
+  });
+
+  // Mantener el tamaño correcto del Kanji al cambiar de encuentro con el teclado abierto
+  const _v4StartMobDock = startEncounter;
   startEncounter = function (specificEntry = null, forceDiscover = false) {
-    _v4StartEncMob(specificEntry, forceDiscover);
-    syncMobileStickyContent();
-    updateMobileStickyVisibility();
+    _v4StartMobDock(specificEntry, forceDiscover);
+    syncVisualViewport();
   };
-
-  const _v4UpdateFuriMob = updateFuriganaUI;
-  updateFuriganaUI = function () {
-    _v4UpdateFuriMob();
-    syncMobileStickyContent();
-  };
-
-  const _v4UpdateTimerMob = updateTimerVisual;
-  updateTimerVisual = function () {
-    _v4UpdateTimerMob();
-    if (mobBar.classList.contains("visible")) updateMobileStickyTimer();
-  };
-
-  syncMobileStickyContent();
 })();
