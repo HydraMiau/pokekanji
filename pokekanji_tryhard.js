@@ -911,4 +911,636 @@
       setTimeout(() => showLevelCompletePopup(entry.level, isComp, list), 2150);
     }
   };
+  
+  /* -----------------------------------------------------------------------
+     9. MODO TRYHARD: COMBATES CONTRA LÍDERES DE GIMNASIO + FONDOS + GOLPES
+     ----------------------------------------------------------------------- */
+  const gymCss = document.createElement("style");
+  gymCss.textContent = `
+    /* Cartel del Líder de Gimnasio (esquina superior izquierda de la arena) */
+    .gym-leader-hud {
+      position: absolute;
+      top: 46px;
+      left: 12px;
+      z-index: 8;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(14, 18, 34, 0.9);
+      border: 3px solid var(--border-cream);
+      border-radius: 6px;
+      padding: 5px 9px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55);
+      max-width: 235px;
+    }
+    .gym-leader-hud.visible { display: flex; }
+    .gym-leader-hud.shiny-boss { border-color: var(--border-gold); box-shadow: 0 4px 0 #000, 0 0 14px rgba(255,209,102,0.5); }
+
+    .gym-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 4px;
+      border: 2px solid #fff;
+      background: #1d2540;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gym-info { min-width: 0; }
+    .gym-role {
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      color: var(--accent-yellow);
+      letter-spacing: 0.4px;
+    }
+    .gym-name {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 2px 0 3px;
+    }
+    .gym-team-balls {
+      display: flex;
+      gap: 3px;
+    }
+    .gym-tball {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid #111;
+      background: linear-gradient(180deg, #ef476f 0% 50%, #fff 50% 100%);
+    }
+    .gym-tball.ko {
+      background: #2c3550;
+      opacity: 0.45;
+    }
+
+    /* Barra de PS del Pokémon rival (solo visible en Tryhard) */
+    .gym-hp-box {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(14, 18, 34, 0.92);
+      border: 2px solid var(--border-cream);
+      border-radius: 12px;
+      padding: 3px 10px;
+      margin-bottom: 4px;
+      min-width: 170px;
+    }
+    .gym-hp-box.visible { display: flex; }
+    .gym-hp-label {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: #ffd166;
+    }
+    .gym-hp-track {
+      flex: 1;
+      height: 9px;
+      background: #1a2033;
+      border: 2px solid #111;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .gym-hp-fill {
+      height: 100%;
+      width: 100%;
+      background: #06d6a0;
+      transition: width 0.38s ease-out, background 0.25s;
+    }
+    .gym-hp-fill.low { background: #ef476f; }
+
+    /* Tajo de golpe e impacto sobre el Pokémon enemigo */
+    .attack-slash {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      animation: slashImpact 0.42s ease-out forwards;
+    }
+    @keyframes slashImpact {
+      0%   { opacity: 0; transform: scale(0.3) rotate(-35deg); }
+      35%  { opacity: 1; transform: scale(1.25) rotate(8deg); }
+      100% { opacity: 0; transform: scale(1.6) rotate(20deg); }
+    }
+    .anim-ko-faint {
+      animation: koDrop 0.65s ease-in forwards !important;
+    }
+    @keyframes koDrop {
+      0%   { transform: translateY(0); opacity: 1; filter: brightness(2.2); }
+      30%  { transform: translateY(-6px); opacity: 0.9; filter: brightness(1); }
+      100% { transform: translateY(42px); opacity: 0; }
+    }
+
+    @media (max-width: 720px) {
+      .gym-leader-hud { padding: 4px 6px; max-width: 145px; top: 44px; left: 6px; }
+      .gym-avatar { width: 28px; height: 28px; }
+      .gym-name { font-size: 7px; }
+      body.mobile-typing .gym-leader-hud { top: 40px; left: 6px; }
+    }
+  `;
+  document.head.appendChild(gymCss);
+
+  // Catálogo de Líderes de Gimnasio (Gen 1–9) y Campeones/Alto Mando (Shiny 10–18)
+  const GYM_ROSTER = {
+    1: [
+      { name:"Brock",     icon:"🪨", gym:"Roca",      c1:"#a67c52", c2:"#5c4033" },
+      { name:"Misty",     icon:"💧", gym:"Agua",      c1:"#38bdf8", c2:"#f97316" },
+      { name:"Lt. Surge", icon:"⚡", gym:"Eléctrico", c1:"#facc15", c2:"#4d7c0f" },
+      { name:"Erika",     icon:"🌿", gym:"Planta",    c1:"#22c55e", c2:"#ec4899" },
+      { name:"Koga",      icon:"☠️", gym:"Veneno",    c1:"#9333ea", c2:"#1e1b4b" },
+      { name:"Sabrina",   icon:"🔮", gym:"Psíquico",  c1:"#e11d48", c2:"#581c87" },
+      { name:"Blaine",    icon:"🔥", gym:"Fuego",     c1:"#ef4444", c2:"#f59e0b" },
+      { name:"Giovanni",  icon:"🌍", gym:"Tierra",    c1:"#d97706", c2:"#1f2937" }
+    ],
+    2: [
+      { name:"Pegaso",    icon:"🕊️", gym:"Volador",   c1:"#60a5fa", c2:"#1e3a8a" },
+      { name:"Antón",     icon:"🐛", gym:"Bicho",     c1:"#84cc16", c2:"#365314" },
+      { name:"Blanca",    icon:"🎀", gym:"Normal",    c1:"#f472b6", c2:"#9d174d" },
+      { name:"Morti",     icon:"👻", gym:"Fantasma",  c1:"#a855f7", c2:"#312e81" },
+      { name:"Aníbal",    icon:"🥊", gym:"Lucha",     c1:"#ea580c", c2:"#7c2d12" },
+      { name:"Yasmina",   icon:"⚙️", gym:"Acero",     c1:"#94a3b8", c2:"#f8fafc" },
+      { name:"Fredo",     icon:"❄️", gym:"Hielo",     c1:"#67e8f9", c2:"#0e7490" },
+      { name:"Débora",    icon:"🐉", gym:"Dragón",    c1:"#2563eb", c2:"#dc2626" }
+    ],
+    3: [
+      { name:"Petra",     icon:"🪨", gym:"Roca",      c1:"#b45309", c2:"#78350f" },
+      { name:"Marcial",   icon:"🥊", gym:"Lucha",     c1:"#2563eb", c2:"#f97316" },
+      { name:"Erico",     icon:"⚡", gym:"Eléctrico", c1:"#facc15", c2:"#854d0e" },
+      { name:"Candela",   icon:"🔥", gym:"Fuego",     c1:"#ef4444", c2:"#991b1b" },
+      { name:"Norman",    icon:"⭐", gym:"Normal",    c1:"#64748b", c2:"#dc2626" },
+      { name:"Alana",     icon:"🕊️", gym:"Volador",   c1:"#38bdf8", c2:"#6d28d9" },
+      { name:"Vito y Leti",icon:"🔮",gym:"Psíquico",  c1:"#ec4899", c2:"#3b82f6" },
+      { name:"Plubio",    icon:"💧", gym:"Agua",      c1:"#06b6d4", c2:"#0f766e" }
+    ],
+    4: [
+      { name:"Roco",      icon:"🪨", gym:"Roca",      c1:"#dc2626", c2:"#78350f" },
+      { name:"Gardenia",  icon:"🌿", gym:"Planta",    c1:"#22c55e", c2:"#166534" },
+      { name:"Brega",     icon:"🥊", gym:"Lucha",     c1:"#f43f5e", c2:"#9f1239" },
+      { name:"Mananti",   icon:"💧", gym:"Agua",      c1:"#0284c7", c2:"#1e3a8a" },
+      { name:"Fantina",   icon:"👻", gym:"Fantasma",  c1:"#9333ea", c2:"#db2777" },
+      { name:"Acerón",    icon:"⚙️", gym:"Acero",     c1:"#64748b", c2:"#991b1b" },
+      { name:"Inverna",   icon:"❄️", gym:"Hielo",     c1:"#38bdf8", c2:"#ec4899" },
+      { name:"Lectro",    icon:"⚡", gym:"Eléctrico", c1:"#eab308", c2:"#1e293b" }
+    ],
+    5: [
+      { name:"Millo",     icon:"🌿", gym:"Trío",      c1:"#22c55e", c2:"#14532d" },
+      { name:"Aloe",      icon:"⭐", gym:"Normal",    c1:"#d97706", c2:"#78350f" },
+      { name:"Camus",     icon:"🐛", gym:"Bicho",     c1:"#84cc16", c2:"#a16207" },
+      { name:"Camila",    icon:"⚡", gym:"Eléctrico", c1:"#facc15", c2:"#ec4899" },
+      { name:"Yakón",     icon:"🌍", gym:"Tierra",    c1:"#b45309", c2:"#451a03" },
+      { name:"Gerania",   icon:"🕊️", gym:"Volador",   c1:"#38bdf8", c2:"#f43f5e" },
+      { name:"Junco",     icon:"❄️", gym:"Hielo",     c1:"#06b6d4", c2:"#1e3a8a" },
+      { name:"Lirio",     icon:"🐉", gym:"Dragón",    c1:"#4f46e5", c2:"#1e1b4b" }
+    ],
+    6: [
+      { name:"Violeta",   icon:"🐛", gym:"Bicho",     c1:"#a3e635", c2:"#65a30d" },
+      { name:"Lino",      icon:"🪨", gym:"Roca",      c1:"#ca8a04", c2:"#2563eb" },
+      { name:"Corelia",   icon:"🥊", gym:"Lucha",     c1:"#ef4444", c2:"#facc15" },
+      { name:"Amaro",     icon:"🌿", gym:"Planta",    c1:"#16a34a", c2:"#14532d" },
+      { name:"Lem",       icon:"⚡", gym:"Eléctrico", c1:"#3b82f6", c2:"#facc15" },
+      { name:"Valeria",   icon:"✨", gym:"Hada",      c1:"#f472b6", c2:"#db2777" },
+      { name:"Ástrid",    icon:"🔮", gym:"Psíquico",  c1:"#7c3aed", c2:"#312e81" },
+      { name:"Édel",      icon:"❄️", gym:"Hielo",     c1:"#38bdf8", c2:"#0c4a6e" }
+    ],
+    7: [
+      { name:"Liam",      icon:"⭐", gym:"Normal",    c1:"#f472b6", c2:"#9d174d" },
+      { name:"Nereida",   icon:"💧", gym:"Agua",      c1:"#0ea5e9", c2:"#0369a1" },
+      { name:"Kiawe",     icon:"🔥", gym:"Fuego",     c1:"#f97316", c2:"#9a3412" },
+      { name:"Lulú",      icon:"🌿", gym:"Planta",    c1:"#22c55e", c2:"#15803d" },
+      { name:"Chris",     icon:"⚡", gym:"Eléctrico", c1:"#eab308", c2:"#f97316" },
+      { name:"Zarala",    icon:"👻", gym:"Fantasma",  c1:"#9333ea", c2:"#4c1d95" },
+      { name:"Rika",      icon:"✨", gym:"Hada",      c1:"#ec4899", c2:"#86198f" },
+      { name:"Kaudan",    icon:"🥊", gym:"Kahuna",    c1:"#f59e0b", c2:"#78350f" }
+    ],
+    8: [
+      { name:"Percy",     icon:"🌿", gym:"Planta",    c1:"#22c55e", c2:"#166534" },
+      { name:"Cathy",     icon:"💧", gym:"Agua",      c1:"#0284c7", c2:"#075985" },
+      { name:"Naboru",    icon:"🔥", gym:"Fuego",     c1:"#dc2626", c2:"#7f1d1d" },
+      { name:"Judith",    icon:"🥊", gym:"Lucha",     c1:"#f97316", c2:"#1e293b" },
+      { name:"Sally",     icon:"✨", gym:"Hada",      c1:"#f472b6", c2:"#9d174d" },
+      { name:"Morris",    icon:"🪨", gym:"Roca",      c1:"#d97706", c2:"#451a03" },
+      { name:"Nerio",     icon:"🌙", gym:"Siniestro", c1:"#6b21a8", c2:"#111827" },
+      { name:"Roy",       icon:"🐉", gym:"Dragón",    c1:"#2563eb", c2:"#ea580c" }
+    ],
+    9: [
+      { name:"Araceli",   icon:"🐛", gym:"Bicho",     c1:"#a3e635", c2:"#b45309" },
+      { name:"Brais",     icon:"🌿", gym:"Planta",    c1:"#16a34a", c2:"#0f172a" },
+      { name:"e-Nigma",   icon:"⚡", gym:"Eléctrico", c1:"#06b6d4", c2:"#ec4899" },
+      { name:"Fuco",      icon:"💧", gym:"Agua",      c1:"#0ea5e9", c2:"#1e3a8a" },
+      { name:"Laureano",  icon:"⭐", gym:"Normal",    c1:"#64748b", c2:"#334155" },
+      { name:"Lima",      icon:"👻", gym:"Fantasma",  c1:"#9333ea", c2:"#facc15" },
+      { name:"Tuli",      icon:"🔮", gym:"Psíquico",  c1:"#e879f9", c2:"#701a75" },
+      { name:"Grusha",    icon:"❄️", gym:"Hielo",     c1:"#38bdf8", c2:"#0284c7" }
+    ]
+  };
+
+  // Campeones & Alto Mando para niveles 10–18 (Shiny ★)
+  const CHAMPION_ROSTER = {
+    10: [
+      { name:"Lorelei",   icon:"❄️", gym:"Alto Mando", c1:"#38bdf8", c2:"#991b1b" },
+      { name:"Bruno",     icon:"🥊", gym:"Alto Mando", c1:"#ea580c", c2:"#431407" },
+      { name:"Agatha",    icon:"👻", gym:"Alto Mando", c1:"#9333ea", c2:"#3b0764" },
+      { name:"Azul",      icon:"👑", gym:"Campeón",    c1:"#2563eb", c2:"#eab308" },
+      { name:"Rojo",      icon:"🔥", gym:"Leyenda",    c1:"#dc2626", c2:"#111827" }
+    ],
+    11: [
+      { name:"Mento",     icon:"🔮", gym:"Alto Mando", c1:"#c026d3", c2:"#4a044e" },
+      { name:"Karen",     icon:"🌙", gym:"Alto Mando", c1:"#1e293b", c2:"#60a5fa" },
+      { name:"Lance",     icon:"🐉", gym:"Campeón",    c1:"#dc2626", c2:"#1d4ed8" }
+    ],
+    12: [
+      { name:"Sixto",     icon:"🌙", gym:"Alto Mando", c1:"#374151", c2:"#dc2626" },
+      { name:"Fátima",    icon:"👻", gym:"Alto Mando", c1:"#a855f7", c2:"#ec4899" },
+      { name:"Dracón",    icon:"🐉", gym:"Alto Mando", c1:"#b91c1c", c2:"#f59e0b" },
+      { name:"Máximo",    icon:"⚙️", gym:"Campeón",    c1:"#64748b", c2:"#38bdf8" }
+    ],
+    13: [
+      { name:"Fausto",    icon:"🔥", gym:"Alto Mando", c1:"#ef4444", c2:"#facc15" },
+      { name:"Delos",     icon:"🔮", gym:"Alto Mando", c1:"#a855f7", c2:"#4c1d95" },
+      { name:"Cintia",    icon:"👑", gym:"Campeona",   c1:"#111827", c2:"#ffd166" },
+      { name:"Volo",      icon:"✨", gym:"Mítico",     c1:"#fef08a", c2:"#312e81" }
+    ],
+    14: [
+      { name:"Anís",      icon:"👻", gym:"Alto Mando", c1:"#7c3aed", c2:"#2e1065" },
+      { name:"Aza",       icon:"🌙", gym:"Alto Mando", c1:"#1e293b", c2:"#ef4444" },
+      { name:"N",         icon:"💚", gym:"Rey Plasma", c1:"#10b981", c2:"#111827" },
+      { name:"Mirto",     icon:"👑", gym:"Campeón",    c1:"#f97316", c2:"#b91c1c" },
+      { name:"Iris",      icon:"🐉", gym:"Campeona",   c1:"#ec4899", c2:"#7c3aed" }
+    ],
+    15: [
+      { name:"Malva",     icon:"🔥", gym:"Alto Mando", c1:"#ef4444", c2:"#1f2937" },
+      { name:"Narciso",   icon:"💧", gym:"Alto Mando", c1:"#0284c7", c2:"#0c4a6e" },
+      { name:"Tileo",     icon:"⚙️", gym:"Alto Mando", c1:"#94a3b8", c2:"#334155" },
+      { name:"Dianta",    icon:"👑", gym:"Campeona",   c1:"#f8fafc", c2:"#f472b6" }
+    ],
+    16: [
+      { name:"Mayla",     icon:"🪨", gym:"Kahuna",     c1:"#d97706", c2:"#be123c" },
+      { name:"Kahili",    icon:"🕊️", gym:"Alto Mando", c1:"#0ea5e9", c2:"#0284c7" },
+      { name:"Kukui",     icon:"👑", gym:"Campeón",    c1:"#10b981", c2:"#f59e0b" }
+    ],
+    17: [
+      { name:"Mostaz",    icon:"🥊", gym:"Maestro",    c1:"#facc15", c2:"#1e293b" },
+      { name:"Berto",     icon:"✨", gym:"Rival",      c1:"#f472b6", c2:"#6d28d9" },
+      { name:"Roxy",      icon:"🌙", gym:"Rival",      c1:"#111827", c2:"#ec4899" },
+      { name:"Lionel",    icon:"👑", gym:"Campeón",    c1:"#7c3aed", c2:"#ef4444" }
+    ],
+    18: [
+      { name:"Cayena",    icon:"🌍", gym:"Alto Mando", c1:"#ca8a04", c2:"#1e293b" },
+      { name:"Pola",      icon:"⚙️", gym:"Alto Mando", c1:"#94a3b8", c2:"#0284c7" },
+      { name:"Hesperio",  icon:"🐉", gym:"Alto Mando", c1:"#4f46e5", c2:"#f59e0b" },
+      { name:"Ságita",    icon:"👑", gym:"Supercamp.", c1:"#1e1b4b", c2:"#00f5d4" },
+      { name:"Mencía",    icon:"⚡", gym:"Campeona",   c1:"#f97316", c2:"#22c55e" }
+    ]
+  };
+
+  function getActiveGymLeader() {
+    if (!currentEntry) return null;
+    const kind = currentTryhardKind();
+    const st = SAVE.tryhard[kind];
+    const lv = currentEntry.level;
+    const roster = lv <= 9 ? GYM_ROSTER[lv] : CHAMPION_ROSTER[lv];
+    const leaderIdx = Math.floor(st.current / 6) % roster.length;
+    const slotInTeam = st.current % 6; // 0..5
+    const leader = roster[leaderIdx];
+    return { ...leader, isChampion: lv > 9, slotInTeam, remaining: 6 - slotInTeam };
+  }
+
+  // Crear mini-retrato SVG pixel art de entrenador con los colores del Líder
+  function buildTrainerPixelSvg(c1, c2, isChamp) {
+    return `
+      <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="1" width="8" height="3" fill="${isChamp ? "#ffd166" : c1}"/>
+        <rect x="3" y="3" width="10" height="2" fill="${c1}"/>
+        <rect x="4" y="5" width="8" height="4" fill="#ffddb3"/>
+        <rect x="5" y="6" width="2" height="2" fill="#111"/>
+        <rect x="9" y="6" width="2" height="2" fill="#111"/>
+        <rect x="3" y="9" width="10" height="6" fill="${c2}"/>
+        <rect x="6" y="9" width="4" height="6" fill="${c1}"/>
+        <rect x="5" y="11" width="6" height="1" fill="${isChamp ? "#ffd166" : "#fff"}"/>
+      </svg>
+    `;
+  }
+
+  // Inyectar HUD del Líder y Barra de PS del Pokémon enemigo en la arena
+  const arenaEl = document.getElementById("arenaWrapper");
+  if (arenaEl && !document.getElementById("gymLeaderHud")) {
+    arenaEl.insertAdjacentHTML("beforeend", `
+      <div class="gym-leader-hud" id="gymLeaderHud">
+        <div class="gym-avatar" id="gymAvatar"></div>
+        <div class="gym-info">
+          <div class="gym-role" id="gymRole">LÍDER ROCA</div>
+          <div class="gym-name" id="gymName">🪨 BROCK</div>
+          <div class="gym-team-balls" id="gymTeamBalls"></div>
+        </div>
+      </div>
+    `);
+  }
+
+  const pokeStage = document.querySelector(".pokemon-stage");
+  const pokePlate = document.querySelector(".poke-plate");
+  if (pokeStage && pokePlate && !document.getElementById("gymHpBox")) {
+    const hpDiv = document.createElement("div");
+    hpDiv.id = "gymHpBox";
+    hpDiv.className = "gym-hp-box";
+    hpDiv.innerHTML = `
+      <span class="gym-hp-label">PS</span>
+      <div class="gym-hp-track"><div class="gym-hp-fill" id="gymHpFill"></div></div>
+    `;
+    pokeStage.insertBefore(hpDiv, pokePlate);
+  }
+
+  function updateGymLeaderHud() {
+    const hud = document.getElementById("gymLeaderHud");
+    const hpBox = document.getElementById("gymHpBox");
+    if (!hud || !hpBox) return;
+
+    if (!isTryhardMode() || !currentEntry) {
+      hud.classList.remove("visible");
+      hpBox.classList.remove("visible");
+      return;
+    }
+
+    const g = getActiveGymLeader();
+    hud.classList.add("visible");
+    hud.classList.toggle("shiny-boss", g.isChampion);
+    hpBox.classList.add("visible");
+
+    document.getElementById("gymAvatar").innerHTML = buildTrainerPixelSvg(g.c1, g.c2, g.isChampion);
+    document.getElementById("gymRole").textContent = g.isChampion
+      ? `★ ${g.gym.toUpperCase()} ★`
+      : `GIMNASIO ${g.gym.toUpperCase()}`;
+    document.getElementById("gymName").textContent = `${g.icon} ${g.name.toUpperCase()}`;
+
+    const balls = document.getElementById("gymTeamBalls");
+    balls.innerHTML = "";
+    for (let i = 0; i < 6; i++) {
+      const b = document.createElement("span");
+      b.className = "gym-tball" + (i < g.slotInTeam ? " ko" : "");
+      balls.appendChild(b);
+    }
+
+    // Restablecer PS al 100% al entrar un nuevo Pokémon del Líder
+    const hpFill = document.getElementById("gymHpFill");
+    hpFill.style.width = "100%";
+    hpFill.classList.remove("low");
+  }
+
+  /* --- SONIDO RETRO DE GOLPE / IMPACTO + KO DE 8 BITS --- */
+  function playGymAttackSfx() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // 1. Ruido blanco filtrado (golpe seco estilo Game Boy / GBA)
+    const bufSize = Math.floor(ctx.sampleRate * 0.14);
+    const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(900, now);
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.22, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(ctx.destination);
+    noise.start(now);
+
+    // 2. Barrido de impacto grave + chispa "¡Es muy eficaz!"
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(360, now);
+    osc.frequency.exponentialRampToValueAtTime(75, now + 0.12);
+    g.gain.setValueAtTime(0.14, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.14);
+
+    // 3. Silbido descendente de Pokémon debilitado (KO)
+    const ko = ctx.createOscillator();
+    const kg = ctx.createGain();
+    ko.type = "triangle";
+    ko.frequency.setValueAtTime(480, now + 0.16);
+    ko.frequency.exponentialRampToValueAtTime(110, now + 0.44);
+    kg.gain.setValueAtTime(0.1, now + 0.16);
+    kg.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    ko.connect(kg);
+    kg.connect(ctx.destination);
+    ko.start(now + 0.16);
+    ko.stop(now + 0.46);
+  }
+
+  function playGymLeaderDefeatedSfx() {
+    [[587,0.09,0],[740,0.09,0.09],[880,0.09,0.18],[1174,0.28,0.27]]
+      .forEach(([f, d, t]) => playTone(f, d, "square", 0.1, t));
+  }
+
+  /* --- 9 FONDOS PIXEL ART DE GIMNASIO TEMÁTICOS POR GENERACIÓN (+ LIGA SHINY) --- */
+  const GYM_THEMES = {
+    1: { wall1:"#3b3330", wall2:"#544741", pillar:"#7a6a61", floor:"#8c7b70", court:"#c2b2a3", line:"#ef476f", light:"#ffd166" }, // Kanto: Gimnasio Piedra/Indigo
+    2: { wall1:"#3b1f16", wall2:"#5c2e1f", pillar:"#a63429", floor:"#b07d4f", court:"#d9a86c", line:"#e63946", light:"#ffbe0b" }, // Johto: Dojo Japonés Madera
+    3: { wall1:"#0d2a42", wall2:"#154266", pillar:"#266b9c", floor:"#1f5e8a", court:"#7bdff2", line:"#ffffff", light:"#90e0ef" }, // Hoenn: Gimnasio Acuático/Metálico
+    4: { wall1:"#262c40", wall2:"#394361", pillar:"#7a86a8", floor:"#5c6784", court:"#cbd5e1", line:"#38bdf8", light:"#e0fbfc" }, // Sinnoh: Salón Mármol y Cristal
+    5: { wall1:"#120b24", wall2:"#211342", pillar:"#4c1d95", floor:"#1e1b4b", court:"#312e81", line:"#ff006e", light:"#00f5d4" }, // Teselia: Escenario Neón Mayólica
+    6: { wall1:"#2b143b", wall2:"#47205e", pillar:"#7b2cbf", floor:"#3d1c54", court:"#e0c3fc", line:"#ffd166", light:"#ff9ebb" }, // Kalos: Salón Prisma Luminalia
+    7: { wall1:"#421d12", wall2:"#6e321a", pillar:"#b85d19", floor:"#9e5a2b", court:"#f4d35e", line:"#ff5400", light:"#ffbe0b" }, // Alola: Arena Tropical Antorchas
+    8: { wall1:"#1c1033", wall2:"#2f1a54", pillar:"#5a189a", floor:"#2d6a4f", court:"#52b788", line:"#ffffff", light:"#ff006e" }, // Galar: Estadio Dinamax
+    9: { wall1:"#0d2638", wall2:"#16425b", pillar:"#3a7ca5", floor:"#2f6690", court:"#81c3d7", line:"#72efdd", light:"#ff70a6" }  // Paldea: Cancha Teracristal
+  };
+
+  function drawGymBackground(time, levelId) {
+    const meta = LEVEL_META[levelId - 1];
+    const gt = GYM_THEMES[meta.gen] || GYM_THEMES[1];
+    const isChamp = meta.shiny;
+    const w = bgCanvas.width, h = bgCanvas.height;
+
+    // 1. Pared interior del Gimnasio (o Salón de Campeones dorado)
+    bgCtx.fillStyle = isChamp ? "#150c2b" : gt.wall1;
+    bgCtx.fillRect(0, 0, w, 58);
+    bgCtx.fillStyle = isChamp ? "#27174d" : gt.wall2;
+    bgCtx.fillRect(0, 12, w, 46);
+
+    // 2. Focos animados del estadio desde el techo
+    const sweep = Math.sin(time * 0.0022) * 26;
+    bgCtx.fillStyle = isChamp ? "rgba(255, 209, 102, 0.14)" : "rgba(255, 255, 255, 0.10)";
+    bgCtx.beginPath();
+    bgCtx.moveTo(45, 0); bgCtx.lineTo(15 + sweep, 62); bgCtx.lineTo(75 + sweep, 62);
+    bgCtx.closePath(); bgCtx.fill();
+
+    bgCtx.beginPath();
+    bgCtx.moveTo(195, 0); bgCtx.lineTo(165 - sweep, 62); bgCtx.lineTo(225 - sweep, 62);
+    bgCtx.closePath(); bgCtx.fill();
+
+    // 3. Columnas / Decoración temática de cada generación
+    const pillarPositions = [10, 52, 178, 220];
+    pillarPositions.forEach((px, idx) => {
+      bgCtx.fillStyle = isChamp ? "#d4a017" : gt.pillar;
+      bgCtx.fillRect(px, 6, 10, 54);
+      bgCtx.fillStyle = isChamp ? "#fff3b0" : gt.light;
+      bgCtx.fillRect(px + 3, 12, 4, 6);
+      // Estandartes / antorchas / neones según generación
+      if (meta.gen === 2 || meta.gen === 7) {
+        // Linternas de Johto / Antorchas de Alola parpadeantes
+        const flick = Math.sin(time * 0.01 + idx) > 0 ? 1 : 0;
+        bgCtx.fillStyle = "#ff5400";
+        bgCtx.fillRect(px + 2, 18 - flick, 6, 6 + flick);
+        bgCtx.fillStyle = "#ffea00";
+        bgCtx.fillRect(px + 4, 20, 2, 3);
+      } else if (meta.gen === 5 || meta.gen === 8 || meta.gen === 9) {
+        // Luces neón / gradas Dinamax / cristales Teracristal
+        const pulse = Math.sin(time * 0.006 + idx * 1.4) > 0;
+        bgCtx.fillStyle = pulse ? gt.light : gt.line;
+        bgCtx.fillRect(px + 2, 26, 6, 16);
+      }
+    });
+
+    // Ventanal / Emblema central del Gimnasio al fondo
+    bgCtx.fillStyle = isChamp ? "#ffd166" : gt.line;
+    bgCtx.fillRect(98, 16, 44, 26);
+    bgCtx.fillStyle = isChamp ? "#1e1238" : gt.wall1;
+    bgCtx.fillRect(101, 19, 38, 20);
+    // Mini Poké Ball decorativa en la pared del Gimnasio
+    bgCtx.fillStyle = isChamp ? "#ffd166" : gt.light;
+    bgCtx.fillRect(114, 23, 12, 5);
+    bgCtx.fillStyle = "#ffffff";
+    bgCtx.fillRect(114, 30, 12, 5);
+    bgCtx.fillStyle = "#111";
+    bgCtx.fillRect(114, 28, 12, 2);
+    bgCtx.fillRect(118, 27, 4, 4);
+
+    // 4. Suelo del campo de combate del Gimnasio
+    bgCtx.fillStyle = isChamp ? "#2c1e52" : gt.floor;
+    bgCtx.fillRect(0, 58, w, h - 58);
+
+    // Baldosas / líneas de perspectiva del suelo
+    bgCtx.fillStyle = isChamp ? "rgba(255,209,102,0.22)" : "rgba(255,255,255,0.14)";
+    for (let y = 62; y < h; y += 8) bgCtx.fillRect(0, y, w, 1);
+    for (let x = 20; x < w; x += 28) bgCtx.fillRect(x, 58, 1, h - 58);
+
+    // 5. Pista central oficial con círculo de Poké Ball
+    bgCtx.fillStyle = isChamp ? "#4a3282" : gt.court;
+    bgCtx.fillRect(42, 66, 156, 28);
+    bgCtx.fillStyle = isChamp ? "#ffd166" : gt.line;
+    bgCtx.fillRect(42, 66, 156, 2);
+    bgCtx.fillRect(42, 92, 156, 2);
+    bgCtx.fillRect(42, 66, 2, 28);
+    bgCtx.fillRect(196, 66, 2, 28);
+    // Línea central del campo
+    bgCtx.fillRect(44, 79, 152, 2);
+    // Círculo central pixelado
+    bgCtx.fillStyle = isChamp ? "#fff3b0" : "#ffffff";
+    bgCtx.fillRect(110, 74, 20, 12);
+    bgCtx.fillStyle = isChamp ? "#4a3282" : gt.court;
+    bgCtx.fillRect(113, 76, 14, 8);
+
+    // Destellos dorados en Liga de Campeones (10-18) o luces de estadio en Galar (8)
+    if (isChamp || meta.gen === 8) {
+      for (let i = 0; i < 16; i++) {
+        if (Math.sin(time * 0.008 + i * 2.1) > 0.35) {
+          bgCtx.fillStyle = isChamp ? "#ffd166" : (i % 2 ? "#ff006e" : "#ffffff");
+          bgCtx.fillRect((i * 17 + 8) % w, 14 + (i % 4) * 9, 2, 2);
+        }
+      }
+    }
+  }
+
+  // Reemplazar fondo SOLO cuando estemos en Modo Tryhard
+  const _prevDrawBgGym = drawBackground;
+  drawBackground = function (time) {
+    if (isTryhardMode() && currentEntry) {
+      drawGymBackground(time, currentEntry.level);
+      return;
+    }
+    _prevDrawBgGym(time);
+  };
+
+  // Sincronizar Líder de Gimnasio al iniciar encuentro o actualizar HUD
+  const _prevStartEncGym = startEncounter;
+  startEncounter = function (specificEntry = null, forceDiscover = false) {
+    // Limpiar animación de KO anterior si existía
+    const holder = document.getElementById("spriteHolder");
+    if (holder) holder.classList.remove("anim-ko-faint");
+    _prevStartEncGym(specificEntry, forceDiscover);
+    updateGymLeaderHud();
+  };
+
+  const _prevUpdateHudGym = updateTopHUD;
+  updateTopHUD = function () {
+    _prevUpdateHudGym();
+    updateGymLeaderHud();
+  };
+
+  // En Tryhard: al acertar, ¡GOLPE DIRECTO + BAJADA DE PS A 0 + KO + LÍDER DERROTADO!
+  const _prevCorrectGym = handleCorrectCapture;
+  handleCorrectCapture = function () {
+    if (!isTryhardMode()) return _prevCorrectGym();
+
+    const leaderBefore = getActiveGymLeader();
+    const kind = currentTryhardKind();
+    const st = SAVE.tryhard[kind];
+    const nextSlot = (st.current + 1) % 6;
+    const defeatedLeader = nextSlot === 0; // ¡Acaba de derrotar al 6.º Pokémon del Líder!
+
+    _prevCorrectGym();
+
+    // Ocultar la Poké Ball lanzada (en Tryhard combates para derrotar, no capturas con bola)
+    const ball = document.getElementById("thrownBall");
+    if (ball) {
+      ball.style.display = "none";
+      ball.classList.remove("anim-wobble");
+    }
+
+    // Sonido retro de golpe + impacto visual sobre el Pokémon enemigo
+    playGymAttackSfx();
+    const holder = document.getElementById("spriteHolder");
+    if (holder) {
+      const slash = document.createElement("div");
+      slash.className = "attack-slash";
+      slash.textContent = "💥";
+      holder.appendChild(slash);
+      setTimeout(() => slash.remove(), 450);
+
+      // El Pokémon rival cae debilitado (KO)
+      setTimeout(() => holder.classList.add("anim-ko-faint"), 220);
+    }
+
+    // Drenar barra de PS del rival a 0%
+    const hpFill = document.getElementById("gymHpFill");
+    if (hpFill) {
+      hpFill.classList.add("low");
+      hpFill.style.width = "0%";
+    }
+
+    if (leaderBefore) {
+      if (defeatedLeader) {
+        // ¡LÍDER DE GIMNASIO DERROTADO!
+        SAVE.coins += 300;
+        SAVE.stats.totalCoinsEarned = (SAVE.stats.totalCoinsEarned || 0) + 300;
+        persistSave();
+        setTimeout(() => playGymLeaderDefeatedSfx(), 260);
+        spawnFloatMsg(`🏅 ¡DERROTASTE A ${leaderBefore.name.toUpperCase()}! +300🪙`, "#ffd166");
+        setDialogue(`🏅 ¡VICTORIA! Derrotaste al equipo de ${leaderBefore.icon} ${leaderBefore.name} (+300🪙 bonus). ¡Entra el siguiente Líder!`, "gold");
+        renderBuddy("Joyous", `¡${leaderBefore.name} vencido! 🏅`);
+      } else {
+        setDialogue(`💥 ¡GOLPE MUY EFICAZ! Debilitaste a ${currentEntry.poke} de ${leaderBefore.icon} ${leaderBefore.name} (${leaderBefore.remaining - 1} restantes).`, "good");
+      }
+    }
+  };
+
+  // Inicializar HUD si ya estábamos en Tryhard
+  updateGymLeaderHud();
 })();
