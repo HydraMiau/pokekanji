@@ -1727,4 +1727,224 @@
     _prevOpenSetSp();
     updateSpriteCacheCounter();
   };
+  
+  /* -----------------------------------------------------------------------
+     11. CROSS-SAVE EN LA NUBE (PC <-> MÓVIL) VÍA GITHUB SECRET GIST
+     ----------------------------------------------------------------------- */
+  const CLOUD_CFG_KEY = "pokekanji_cloud_cfg_v1";
+  const GIST_FILENAME = "pokekanji_cloud_save.json";
+
+  function loadCloudCfg() {
+    try {
+      return Object.assign({ token: "", gistId: "", autoSync: true, lastSync: 0 }, JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || "{}"));
+    } catch (e) {
+      return { token: "", gistId: "", autoSync: true, lastSync: 0 };
+    }
+  }
+  let CLOUD_CFG = loadCloudCfg();
+  function saveCloudCfg() {
+    try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(CLOUD_CFG)); } catch (e) {}
+  }
+
+  // Fusión inteligente: combina progreso offline del móvil + PC sin perder nada!
+  function smartMergeSaves(local, remote) {
+    if (!remote || typeof remote !== "object") return local;
+    const localNewer = (local.savedAt || 0) >= (remote.savedAt || 0);
+    const base = JSON.parse(JSON.stringify(localNewer ? local : remote));
+    const other = localNewer ? remote : local;
+
+    // 1. Fusionar progreso de todos los Kanjis y Conjuntos (siempre el mayor acierto 0..5)
+    base.progress = base.progress || {};
+    Object.entries(other.progress || {}).forEach(([uid, p]) => {
+      const cur = base.progress[uid];
+      if (!cur) base.progress[uid] = p;
+      else {
+        base.progress[uid] = {
+          seen: Boolean(cur.seen || p.seen),
+          count: Math.max(cur.count || 0, p.count || 0),
+          lastSeen: Math.max(cur.lastSeen || 0, p.lastSeen || 0)
+        };
+      }
+    });
+
+    // 2. Unión de logros, cosméticos y niveles completados
+    base.achievements = Object.assign({}, other.achievements || {}, base.achievements || {});
+    base.completedLevels = Object.assign({}, other.completedLevels || {}, base.completedLevels || {});
+
+    base.owned = base.owned || {};
+    ["balls", "themes", "particles", "auras", "titles"].forEach(cat => {
+      const s = new Set([...(base.owned[cat] || []), ...((other.owned && other.owned[cat]) || [])]);
+      base.owned[cat] = Array.from(s);
+    });
+
+    // 3. Estadísticas y récords máximos
+    base.xp = Math.max(base.xp || 0, other.xp || 0);
+    base.bestStreak = Math.max(base.bestStreak || 0, other.bestStreak || 0);
+    base.stats = base.stats || {};
+    const os = other.stats || {};
+    ["hits", "attempts", "crits", "jpHits", "bestNoFuriStreak", "compoundHits", "totalCoinsEarned", "supremeHits", "bestSupremeStreak", "mistakesHealed"]
+      .forEach(k => { base.stats[k] = Math.max(base.stats[k] || 0, os[k] || 0); });
+    base.stats.levelsPlayed = Array.from(new Set([...(base.stats.levelsPlayed || []), ...(os.levelsPlayed || [])]));
+
+    // 4. Récords Tryhard (mantiene siempre el mejor récord y el puesto actual del más reciente)
+    if (base.tryhard && other.tryhard) {
+      ["kanji", "compound"].forEach(kind => {
+        const a = base.tryhard[kind], b = other.tryhard[kind];
+        if (!a || !b) return;
+        if ((b.best || 0) > (a.best || 0)) {
+          a.best = b.best; a.bestKanji = b.bestKanji; a.bestLevel = b.bestLevel;
+        }
+        a.runs = Math.max(a.runs || 0, b.runs || 0);
+        a.clears = Math.max(a.clears || 0, b.clears || 0);
+      });
+    }
+
+    base.savedAt = Date.now();
+    return base;
+  }
+
+  async function ghApi(path, opts = {}) {
+    const res = await fetch(`https://api.github.com${path}`, {
+      ...opts,
+      headers: {
+        Authorization: `Bearer ${CLOUD_CFG.token}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json",
+        ...(opts.headers || {})
+      }
+    });
+    if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+    return res.json();
+  }
+
+  let cloudSyncBusy = false;
+  let autoSyncTimer = null;
+
+  function setCloudStatus(msg, color = "var(--accent-blue)") {
+    const el = document.getElementById("cloudSyncStatus");
+    if (el) { el.textContent = msg; el.style.color = color; }
+  }
+
+  window.syncWithCloud = async function (silent = false) {
+    if (!CLOUD_CFG.token || !navigator.onLine || cloudSyncBusy) return;
+    cloudSyncBusy = true;
+    if (!silent) setCloudStatus("☁️ Sincronizando con tu nube de GitHub...", "var(--accent-yellow)");
+
+    try {
+      // 1. Buscar Gist existente si aún no tenemos gistId guardado en este dispositivo
+      if (!CLOUD_CFG.gistId) {
+        const list = await ghApi("/gists?per_page=50");
+        const found = list.find(g => g.files && g.files[GIST_FILENAME]);
+        if (found) {
+          CLOUD_CFG.gistId = found.id;
+          saveCloudCfg();
+        }
+      }
+
+      // 2. Si existe en la nube, descargar y fusionar con la partida local
+      if (CLOUD_CFG.gistId) {
+        const gist = await ghApi(`/gists/${CLOUD_CFG.gistId}`);
+        const file = gist.files && gist.files[GIST_FILENAME];
+        if (file) {
+          const rawText = file.truncated && file.raw_url
+            ? await fetch(file.raw_url).then(r => r.text())
+            : file.content;
+          const remoteSave = JSON.parse(rawText);
+          const merged = smartMergeSaves(SAVE, remoteSave);
+          localStorage.setItem(SAVE_KEY, JSON.stringify(merged));
+          SAVE = loadSave();
+          buildDatabase();
+          applyCosmetics();
+          updateTopHUD();
+        }
+        // Subir versión fusionada
+        await ghApi(`/gists/${CLOUD_CFG.gistId}`, {
+          method: "PATCH",
+          body: JSON.stringify({ files: { [GIST_FILENAME]: { content: JSON.stringify(SAVE) } } })
+        });
+      } else {
+        // 3. Primera vez: crear Gist secreto privado
+        SAVE.savedAt = Date.now();
+        const created = await ghApi("/gists", {
+          method: "POST",
+          body: JSON.stringify({
+            description: "POKÉKANJI Cloud Cross-Save (privado)",
+            public: false,
+            files: { [GIST_FILENAME]: { content: JSON.stringify(SAVE) } }
+          })
+        });
+        CLOUD_CFG.gistId = created.id;
+      }
+
+      CLOUD_CFG.lastSync = Date.now();
+      saveCloudCfg();
+      const hhmm = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      setCloudStatus(`✅ Sincronizado correctamente (${hhmm})`, "var(--accent-green)");
+      if (!silent) SFX.discover();
+    } catch (err) {
+      setCloudStatus(`❌ Error al sincronizar (revisa tu token "gist").`, "var(--accent-red)");
+    } finally {
+      cloudSyncBusy = false;
+    }
+  };
+
+  window.saveCloudTokenAndSync = function () {
+    const inp = document.getElementById("cloudTokenInput");
+    const val = inp ? inp.value.trim() : "";
+    if (!val) {
+      CLOUD_CFG.token = "";
+      CLOUD_CFG.gistId = "";
+      saveCloudCfg();
+      setCloudStatus("☁️ Cross-Save desconectado.", "var(--text-muted)");
+      return;
+    }
+    if (val !== CLOUD_CFG.token) CLOUD_CFG.gistId = "";
+    CLOUD_CFG.token = val;
+    saveCloudCfg();
+    syncWithCloud(false);
+  };
+
+  // Marcar timestamp al guardar y lanzar auto-sync en segundo plano (cada ~20s máx.)
+  const _prevPersistCloud = persistSave;
+  persistSave = function () {
+    SAVE.savedAt = Date.now();
+    _prevPersistCloud();
+    if (CLOUD_CFG.token && CLOUD_CFG.autoSync && navigator.onLine) {
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => syncWithCloud(true), 18000);
+    }
+  };
+
+  // Inyectar panel de Cross-Save en ⚙️ AJUSTES
+  const settingsBodyCloud = document.querySelector("#settingsModal .modal-body");
+  if (settingsBodyCloud && !document.getElementById("cloudSyncRow")) {
+    const row = document.createElement("div");
+    row.id = "cloudSyncRow";
+    row.className = "setting-row";
+    row.style.cssText = "flex-direction:column;align-items:stretch;";
+    const lastStr = CLOUD_CFG.lastSync
+      ? `Última sync: ${new Date(CLOUD_CFG.lastSync).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+      : "Sin conectar (pega tu token GitHub con permiso 'gist')";
+    row.innerHTML = `
+      <div>
+        <strong>☁️ Cross-Save PC ↔ Móvil (GitHub Gist privado)</strong><br>
+        <small id="cloudSyncStatus" style="color:${CLOUD_CFG.token ? "var(--accent-green)" : "var(--text-muted)"}">${lastStr}</small>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+        <input type="password" id="cloudTokenInput" value="${CLOUD_CFG.token}" placeholder="Pega tu token ghp_..." style="flex:1;min-width:160px;background:var(--panel-inner);color:#fff;border:2px solid #4e608f;border-radius:4px;padding:6px 8px;font-family:monospace;">
+        <button class="btn btn-green" onclick="saveCloudTokenAndSync()">🔄 SINCRONIZAR</button>
+      </div>
+    `;
+    const ref = settingsBodyCloud.querySelector("#spriteCacheRow");
+    if (ref) ref.after(row);
+    else settingsBodyCloud.appendChild(row);
+  }
+
+  // Auto-sincronizar al abrir la app y al recuperar conexión tras estar offline!
+  window.addEventListener("online", () => {
+    if (CLOUD_CFG.token && CLOUD_CFG.autoSync) syncWithCloud(true);
+  });
+  if (CLOUD_CFG.token && CLOUD_CFG.autoSync && navigator.onLine) {
+    setTimeout(() => syncWithCloud(true), 2200);
+  }
 })();
