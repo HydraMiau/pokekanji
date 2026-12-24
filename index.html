@@ -3846,6 +3846,27 @@ hydrateFullKanjiDatabase(false);
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     });
   }
+
+  let deferredInstallPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const nav = document.querySelector(".nav-buttons");
+    if (nav && !document.getElementById("btnInstallPwa")) {
+      const btn = document.createElement("button");
+      btn.id = "btnInstallPwa";
+      btn.className = "btn btn-green";
+      btn.textContent = "📲 INSTALAR";
+      btn.onclick = async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        btn.remove();
+      };
+      nav.prepend(btn);
+    }
+  });
 </script>
 </body>
 </body>
