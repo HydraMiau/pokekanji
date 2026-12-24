@@ -1207,7 +1207,7 @@
   };
   renderBuddy("Normal");
  /* -----------------------------------------------------------------------
-     12. ADAPTACIÓN MÓVIL: CAJA DE TEXTO FLOTANTE SOBRE LA ARENA DE CAPTURA
+     12. ADAPTACIÓN MÓVIL ESTABLE: SOLO ACTIVA AL TOCAR EL CUADRO DE TEXTO
      ----------------------------------------------------------------------- */
   const mobCss = document.createElement("style");
   mobCss.textContent = `
@@ -1216,12 +1216,9 @@
       --vv-h: 100vh;
     }
 
-    .mob-close-kb {
-      display: none;
-    }
+    .mob-close-kb { display: none; }
 
     @media (max-width: 860px) {
-      /* Estado activo al escribir en móvil: Arena full-view + Input flotante */
       body.mobile-typing {
         overflow: hidden;
       }
@@ -1246,9 +1243,7 @@
         gap: 6px;
       }
 
-      body.mobile-typing .kanji-stage {
-        top: 38px;
-      }
+      body.mobile-typing .kanji-stage { top: 38px; }
 
       body.mobile-typing .kanji-card {
         padding: 4px 18px 6px;
@@ -1256,56 +1251,22 @@
         background: rgba(16, 22, 38, 0.88);
       }
 
-      body.mobile-typing .kanji-furigana {
-        font-size: 16px;
-        min-height: 18px;
-      }
+      body.mobile-typing .kanji-furigana { font-size: 16px; min-height: 18px; }
+      body.mobile-typing .kanji-char { font-size: 46px; }
+      body.mobile-typing .pokemon-stage { bottom: 94px; }
 
-      body.mobile-typing .kanji-char {
-        font-size: 46px;
-      }
-
-      body.mobile-typing .pokemon-stage {
-        bottom: 94px;
-      }
-
-      body.mobile-typing .sprite-holder {
-        width: 108px;
-        height: 108px;
-      }
-
+      body.mobile-typing .sprite-holder { width: 108px; height: 108px; }
       body.mobile-typing #spriteCanvas,
-      body.mobile-typing #spriteFallbackImg {
-        max-width: 102px;
-        max-height: 102px;
-      }
+      body.mobile-typing #spriteFallbackImg { max-width: 102px; max-height: 102px; }
+      body.mobile-typing .ground-shadow { width: 74px; height: 16px; bottom: 6px; }
 
-      body.mobile-typing .ground-shadow {
-        width: 74px;
-        height: 16px;
-        bottom: 6px;
-      }
-
-      body.mobile-typing .buddy-widget {
-        bottom: 100px;
-        right: 10px;
-      }
-
-      body.mobile-typing .buddy-frame {
-        width: 52px;
-        height: 52px;
-      }
-
+      body.mobile-typing .buddy-widget { bottom: 100px; right: 10px; }
+      body.mobile-typing .buddy-frame { width: 52px; height: 52px; }
       body.mobile-typing .buddy-bubble,
-      body.mobile-typing .portrait-widget {
-        display: none;
-      }
+      body.mobile-typing .portrait-widget { display: none; }
+      body.mobile-typing .thrown-ball { bottom: 132px; }
 
-      body.mobile-typing .thrown-ball {
-        bottom: 132px;
-      }
-
-      /* Caja de comandos flotando semitransparente sobre la base de la captura */
+      /* Caja de escritura flotando sobre la parte baja de la arena */
       body.mobile-typing .command-panel {
         position: fixed;
         left: 8px;
@@ -1321,11 +1282,7 @@
         box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.55);
       }
 
-      body.mobile-typing .dialogue-row {
-        flex-wrap: nowrap;
-        gap: 6px;
-      }
-
+      body.mobile-typing .dialogue-row { flex-wrap: nowrap; gap: 6px; }
       body.mobile-typing .dialogue-text {
         font-size: 16px;
         min-height: 18px;
@@ -1334,48 +1291,18 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
+      body.mobile-typing .dialogue-row > div:last-child { flex-shrink: 0; gap: 4px !important; }
+      body.mobile-typing .dialogue-row button { padding: 4px 6px !important; font-size: 8px !important; }
 
-      body.mobile-typing .dialogue-row > div:last-child {
-        flex-shrink: 0;
-        gap: 4px !important;
-      }
+      body.mobile-typing .input-row { flex-wrap: nowrap; gap: 6px; }
+      body.mobile-typing .answer-wrap { min-width: 0; }
+      body.mobile-typing #answerInput { font-size: 19px; padding: 7px 10px; border-width: 2px; }
+      body.mobile-typing .input-row > button { padding: 8px 12px !important; font-size: 10px !important; white-space: nowrap; }
 
-      body.mobile-typing .dialogue-row button {
-        padding: 4px 6px !important;
-        font-size: 8px !important;
-      }
-
-      body.mobile-typing .input-row {
-        flex-wrap: nowrap;
-        gap: 6px;
-      }
-
-      body.mobile-typing .answer-wrap {
-        min-width: 0;
-      }
-
-      body.mobile-typing #answerInput {
-        font-size: 19px;
-        padding: 7px 10px;
-        border-width: 2px;
-      }
-
-      body.mobile-typing .input-row > button {
-        padding: 8px 12px !important;
-        font-size: 10px !important;
-        white-space: nowrap;
-      }
-
-      body.mobile-typing .controls-footer {
-        display: none;
-      }
-
-      body.mobile-typing .mob-close-kb {
-        display: inline-flex;
-      }
+      body.mobile-typing .controls-footer { display: none; }
+      body.mobile-typing .mob-close-kb { display: inline-flex; }
     }
 
-    /* Pantallas muy bajitas con teclado abierto */
     @media (max-width: 860px) and (max-height: 430px) {
       body.mobile-typing .kanji-char { font-size: 38px; }
       body.mobile-typing .sprite-holder { width: 84px; height: 84px; }
@@ -1384,7 +1311,14 @@
   `;
   document.head.appendChild(mobCss);
 
-  // Añadir botones rápidos compactos (Furigana + Cerrar teclado) a la barra flotante
+  const ansInput = document.getElementById("answerInput");
+  let isMobileTyping = false;
+  let userTappedInput = false;
+  let keepFocusUntil = 0;
+  let baseViewportH = window.innerHeight;
+  let keyboardWasVisible = false;
+
+  // Botones rápidos (Furigana + Cerrar teclado) en la barra flotante
   const cmdBtns = document.querySelector(".dialogue-row > div:last-child");
   if (cmdBtns && !document.getElementById("btnMobCloseKb")) {
     const fBtn = document.createElement("button");
@@ -1392,89 +1326,140 @@
     fBtn.className = "btn btn-blue mob-close-kb";
     fBtn.textContent = "あ";
     fBtn.title = "Furigana ON/OFF";
-    fBtn.addEventListener("mousedown", e => e.preventDefault());
     fBtn.onclick = () => toggleFurigana();
 
     const cBtn = document.createElement("button");
     cBtn.id = "btnMobCloseKb";
     cBtn.className = "btn btn-red mob-close-kb";
     cBtn.textContent = "⬇️";
-    cBtn.title = "Bajar teclado y ver menús";
-    cBtn.onclick = () => {
-      document.getElementById("answerInput").blur();
-      document.body.classList.remove("mobile-typing");
-    };
+    cBtn.title = "Salir del teclado";
+    cBtn.onclick = () => exitMobileTyping();
 
     cmdBtns.prepend(fBtn);
     cmdBtns.appendChild(cBtn);
   }
 
-  // Evitar que tocar CAPTURAR / PISTA / NUEVO / SALTAR cierre el teclado en móvil
+  // Tocar los botones de la barra flotante (excepto ⬇️) NO cierra el modo escritura
   document.querySelectorAll(".command-panel button").forEach(btn => {
     if (btn.id === "btnMobCloseKb") return;
-    btn.addEventListener("mousedown", e => e.preventDefault());
+    btn.addEventListener("pointerdown", () => {
+      if (isMobileTyping) keepFocusUntil = Date.now() + 450;
+    });
+    btn.addEventListener("mousedown", e => {
+      if (isMobileTyping) e.preventDefault();
+    });
   });
 
+  function syncKanjiSize() {
+    if (!currentEntry) return;
+    const len = Array.from(currentEntry.kanji).length;
+    const ch = document.getElementById("kanjiChar");
+    if (isMobileTyping) {
+      ch.style.fontSize = len <= 1 ? "46px" : len === 2 ? "38px" : len === 3 ? "30px" : "24px";
+    } else {
+      ch.style.fontSize = len <= 1 ? "72px" : len === 2 ? "56px" : len === 3 ? "44px" : "34px";
+    }
+  }
+
   function syncVisualViewport() {
+    if (!isMobileTyping) return;
     const vv = window.visualViewport;
     const h = vv ? vv.height : window.innerHeight;
     const top = vv ? vv.offsetTop : 0;
     document.documentElement.style.setProperty("--vv-h", `${Math.round(h)}px`);
     document.documentElement.style.setProperty("--vv-top", `${Math.round(top)}px`);
 
-    // Ajustar dinámicamente el tamaño si la palabra es un Conjunto largo en móvil
-    if (document.body.classList.contains("mobile-typing") && currentEntry) {
-      const len = Array.from(currentEntry.kanji).length;
-      const ch = document.getElementById("kanjiChar");
-      ch.style.fontSize = len <= 1 ? "46px" : len === 2 ? "38px" : len === 3 ? "30px" : "24px";
+    // Detectar si el usuario cerró el teclado con el botón del sistema (Android/iOS)
+    if (h < baseViewportH - 110) {
+      keyboardWasVisible = true;
+    } else if (keyboardWasVisible && h >= baseViewportH - 55) {
+      exitMobileTyping();
     }
   }
 
-  function updateMobileTypingState(forceOff = false) {
-    const isMob = window.innerWidth <= 860;
-    const anyModal = Boolean(document.querySelector(".modal-backdrop.open"));
-    const focused = document.activeElement === document.getElementById("answerInput");
-    const active = !forceOff && isMob && !anyModal && focused;
+  function enterMobileTyping() {
+    if (window.innerWidth > 860) return;
+    if (document.querySelector(".modal-backdrop.open")) return;
+    if (isMobileTyping) return;
 
-    document.body.classList.toggle("mobile-typing", active);
-    if (active) {
-      syncVisualViewport();
-      setTimeout(syncVisualViewport, 120);
-      setTimeout(syncVisualViewport, 320);
-    } else if (currentEntry) {
-      // Restaurar tamaño de fuente normal al salir del modo teclado
-      const len = Array.from(currentEntry.kanji).length;
-      document.getElementById("kanjiChar").style.fontSize =
-        len <= 1 ? "72px" : len === 2 ? "56px" : len === 3 ? "44px" : "34px";
-    }
+    baseViewportH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
+    keyboardWasVisible = false;
+    isMobileTyping = true;
+    document.body.classList.add("mobile-typing");
+    syncKanjiSize();
+    syncVisualViewport();
+    setTimeout(syncVisualViewport, 150);
+    setTimeout(syncVisualViewport, 350);
   }
 
-  const ansInput = document.getElementById("answerInput");
-  ansInput.addEventListener("focus", () => updateMobileTypingState(false));
+  function exitMobileTyping() {
+    if (!isMobileTyping) return;
+    isMobileTyping = false;
+    userTappedInput = false;
+    keyboardWasVisible = false;
+    document.body.classList.remove("mobile-typing");
+    if (document.activeElement === ansInput) ansInput.blur();
+    syncKanjiSize();
+  }
+
+  // SOLO activar cuando el usuario toca explícitamente el input
+  ansInput.addEventListener("pointerdown", () => {
+    if (window.innerWidth <= 860) {
+      userTappedInput = true;
+      setTimeout(() => { userTappedInput = false; }, 700);
+    }
+  });
+
+  ansInput.addEventListener("focus", () => {
+    if (window.innerWidth > 860) return; // En PC funciona normal
+    if (isMobileTyping) return;          // Ya estamos estables en modo escritura
+    if (!userTappedInput) {
+      // Bloquea auto-focus automático del juego en móvil para que no salte solo
+      ansInput.blur();
+      return;
+    }
+    userTappedInput = false;
+    enterMobileTyping();
+  });
+
   ansInput.addEventListener("blur", () => {
-    setTimeout(() => updateMobileTypingState(false), 140);
+    if (!isMobileTyping) return;
+    if (Date.now() < keepFocusUntil) {
+      // El usuario tocó CAPTURAR / PISTA / あ: mantener teclado abierto
+      setTimeout(() => {
+        if (isMobileTyping) ansInput.focus();
+      }, 20);
+      return;
+    }
+    // El usuario salió del teclado -> volver a la pantalla normal
+    exitMobileTyping();
+  });
+
+  // Tocar en el fondo de la arena también cierra el teclado cómodamente
+  document.getElementById("arenaWrapper").addEventListener("pointerdown", (e) => {
+    if (!isMobileTyping) return;
+    if (e.target.closest("button")) return;
+    exitMobileTyping();
   });
 
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", syncVisualViewport);
     window.visualViewport.addEventListener("scroll", syncVisualViewport);
   }
-  window.addEventListener("resize", () => updateMobileTypingState(false));
 
-  // Salir del modo flotante automáticamente cuando se abre cualquier modal (Descubrimiento, Dex, etc.)
+  // Si se abre cualquier modal (Descubrimiento, Dex, Tienda...), volver a pantalla normal
   const modalObs = new MutationObserver(() => {
-    if (document.querySelector(".modal-backdrop.open")) {
-      document.body.classList.remove("mobile-typing");
+    if (isMobileTyping && document.querySelector(".modal-backdrop.open")) {
+      exitMobileTyping();
     }
   });
   document.querySelectorAll(".modal-backdrop").forEach(m => {
     modalObs.observe(m, { attributes: true, attributeFilter: ["class"] });
   });
 
-  // Mantener el tamaño correcto del Kanji al cambiar de encuentro con el teclado abierto
-  const _v4StartMobDock = startEncounter;
+  const _v4StartMobStable = startEncounter;
   startEncounter = function (specificEntry = null, forceDiscover = false) {
-    _v4StartMobDock(specificEntry, forceDiscover);
-    syncVisualViewport();
+    _v4StartMobStable(specificEntry, forceDiscover);
+    syncKanjiSize();
   };
 })();
