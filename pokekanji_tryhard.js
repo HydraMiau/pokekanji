@@ -152,14 +152,120 @@
   }
 
   /* -----------------------------------------------------------------------
-     4. +4 LOGROS TRYHARD (TOTAL: 56 LOGROS)
+     4. +14 LOGROS TRYHARD (HASTA COMPLETAR LA TORRE) + 💠 TROFEO PLATINO
+        (Total: 67 Logros)
      ----------------------------------------------------------------------- */
+  // CSS especial para el Trofeo Platino y su Aura exclusiva
+  const platCss = document.createElement("style");
+  platCss.textContent = `
+    .ach-card.platinum-ach {
+      border-color: #72efdd !important;
+      background: linear-gradient(135deg, rgba(114,239,221,0.16), rgba(199,125,255,0.16), rgba(18,23,38,0.95)) !important;
+      box-shadow: 0 0 16px rgba(114, 239, 221, 0.35);
+    }
+    .ach-card.platinum-ach .ach-name { color: #72efdd !important; }
+    @keyframes platinumShine {
+      0%, 100% { border-color: #e0fbfc; box-shadow: 0 0 24px #72efdd, 0 0 48px rgba(199,125,255,0.75); }
+      50%      { border-color: #ffffff; box-shadow: 0 0 36px #ffffff, 0 0 64px rgba(114,239,221,0.95); }
+    }
+    [data-aura="platinum"] {
+      border-width: 5px !important;
+      animation: platinumShine 1.6s ease-in-out infinite;
+      outline: 3px solid rgba(114, 239, 221, 0.7);
+      outline-offset: 2px;
+    }
+  `;
+  document.head.appendChild(platCss);
+
+  // Cosméticos exclusivos del Trofeo Platino (no se compran, solo se desbloquean con Platino)
+  if (COSMETICS.auras && !COSMETICS.auras.some(a => a.id === "platinum")) {
+    COSMETICS.auras.push({
+      id: "platinum",
+      name: "Aura Platino Absoluto",
+      price: 999999,
+      icon: "💠",
+      desc: "Exclusiva del 💠 Trofeo Platino."
+    });
+  }
+  if (COSMETICS.titles && !COSMETICS.titles.some(t => t.id === "platinum")) {
+    COSMETICS.titles.push({
+      id: "platinum",
+      name: "Leyenda Platino 💠",
+      price: 999999,
+      icon: "💠",
+      desc: "Exclusivo por conseguir TODOS los logros."
+    });
+  }
+
+  // Actualizar contadores en pestañas de la Tienda
+  const tabAurasBtn = document.getElementById("shopTabAuras");
+  const tabTitlesBtn = document.getElementById("shopTabTitles");
+  if (tabAurasBtn) tabAurasBtn.textContent = `👑 AURAS (${COSMETICS.auras.length})`;
+  if (tabTitlesBtn) tabTitlesBtn.textContent = `🎖️ TÍTULOS (${COSMETICS.titles.length})`;
+
   ACHIEVEMENTS.push(
-    { id: "th_k_25",  icon: "💀", name: "Superviviente N5",     desc: "Llega al #25 en Tryhard Kanjis sin fallar.",     coins: 400,   reward: null, check: s => (s.tryhard?.kanji?.best || 0) >= 25 },
-    { id: "th_k_100", icon: "🔥", name: "Torre de Acero",       desc: "Llega al #100 en Tryhard Kanjis sin fallar.",    coins: 2500,  reward: null, check: s => (s.tryhard?.kanji?.best || 0) >= 100 },
-    { id: "th_k_500", icon: "👑", name: "Titán del Tryhard",    desc: "Llega al #500 en Tryhard Kanjis sin fallar.",    coins: 15000, reward: null, check: s => (s.tryhard?.kanji?.best || 0) >= 500 },
-    { id: "th_c_50",  icon: "⚔️", name: "Maestro Sin Fallos",   desc: "Llega al #50 en Tryhard Conjuntos sin fallar.",  coins: 1800,  reward: null, check: s => (s.tryhard?.compound?.best || 0) >= 50 }
+    // --- Escalera Tryhard Kanjis (N5 -> Completar Torre) ---
+    { id: "th_k_25",    icon: "💀", name: "Superviviente N5",            desc: "Llega al #25 en Tryhard Kanjis sin fallar.",              coins: 400,    reward: null, check: s => (s.tryhard?.kanji?.best || 0) >= 25 },
+    { id: "th_k_100",   icon: "🔥", name: "Torre de Acero",              desc: "Llega al #100 en Tryhard Kanjis sin fallar.",             coins: 2500,   reward: null, check: s => (s.tryhard?.kanji?.best || 0) >= 100 },
+    { id: "th_k_250",   icon: "⚔️", name: "Asalto a N4",                 desc: "Llega al #250 en Tryhard Kanjis sin fallar.",             coins: 6000,   reward: null, check: s => (s.tryhard?.kanji?.best || 0) >= 250 },
+    { id: "th_k_500",   icon: "👑", name: "Titán del Tryhard",           desc: "Llega al #500 en Tryhard Kanjis sin fallar.",             coins: 15000,  reward: null, check: s => (s.tryhard?.kanji?.best || 0) >= 500 },
+    { id: "th_k_1000",  icon: "⚡", name: "Semidiós del Kanji",          desc: "Llega al #1.000 en Tryhard Kanjis sin fallar.",           coins: 40000,  reward: null, check: s => (s.tryhard?.kanji?.best || 0) >= 1000 },
+    { id: "th_k_clear", icon: "🏯", name: "Conquistador Torre Kanjis",   desc: "Completa TODA la Torre Tryhard de Kanjis sin fallar.",    coins: 150000, reward: null, check: s => (s.tryhard?.kanji?.clears || 0) >= 1 },
+
+    // --- Escalera Tryhard Conjuntos (N5 -> Completar Torre) ---
+    { id: "th_c_25",    icon: "📘", name: "Bautismo Jukugo",             desc: "Llega al #25 en Tryhard Conjuntos sin fallar.",           coins: 600,    reward: null, check: s => (s.tryhard?.compound?.best || 0) >= 25 },
+    { id: "th_c_50",    icon: "🗡️", name: "Maestro Sin Fallos",          desc: "Llega al #50 en Tryhard Conjuntos sin fallar.",           coins: 1800,   reward: null, check: s => (s.tryhard?.compound?.best || 0) >= 50 },
+    { id: "th_c_150",   icon: "📜", name: "Filo del Vocabulario",        desc: "Llega al #150 en Tryhard Conjuntos sin fallar.",          coins: 5000,   reward: null, check: s => (s.tryhard?.compound?.best || 0) >= 150 },
+    { id: "th_c_500",   icon: "🐉", name: "Señor del Léxico",            desc: "Llega al #500 en Tryhard Conjuntos sin fallar.",          coins: 20000,  reward: null, check: s => (s.tryhard?.compound?.best || 0) >= 500 },
+    { id: "th_c_1500",  icon: "🌌", name: "Enciclopedia Inmortal",       desc: "Llega al #1.500 en Tryhard Conjuntos sin fallar.",        coins: 60000,  reward: null, check: s => (s.tryhard?.compound?.best || 0) >= 1500 },
+    { id: "th_c_clear", icon: "🌠", name: "Conquistador Torre Conjuntos",desc: "Completa TODA la Torre Tryhard de Conjuntos sin fallar.", coins: 200000, reward: null, check: s => (s.tryhard?.compound?.clears || 0) >= 1 },
+
+    // --- Retos combinados de Torre ---
+    { id: "th_runs_20",  icon: "🩸", name: "Voluntad Inquebrantable",    desc: "Realiza 20 intentos en Modo Tryhard (Kanjis o Conjuntos).", coins: 1500,  reward: null, check: s => ((s.tryhard?.kanji?.runs || 0) + (s.tryhard?.compound?.runs || 0)) >= 20 },
+    { id: "th_both_100", icon: "🔱", name: "Doble Leyenda Tryhard",      desc: "Llega al #100 en Tryhard Kanjis Y en Tryhard Conjuntos.",  coins: 12000, reward: null, check: s => (s.tryhard?.kanji?.best || 0) >= 100 && (s.tryhard?.compound?.best || 0) >= 100 },
+
+    // --- 💠 TROFEO PLATINO (SIEMPRE EL ÚLTIMO: EXIGE TODOS LOS DEMÁS LOGROS) ---
+    {
+      id: "platinum_master",
+      icon: "💠",
+      name: "TROFEO PLATINO",
+      desc: "Consigue TODOS los demás logros de POKÉKANJI.",
+      coins: 500000,
+      reward: { cat: "titles", id: "platinum", label: "Título + Aura 💠 Platino" },
+      check: s => ACHIEVEMENTS.filter(a => a.id !== "platinum_master").every(a => Boolean(s.achievements[a.id]))
+    }
   );
+
+  // Al desbloquear el Platino, otorgar también automáticamente el Aura Platino
+  const _prevCheckAchPlat = checkAchievements;
+  checkAchievements = function (silent = false) {
+    _prevCheckAchPlat(silent);
+    if (SAVE.achievements.platinum_master) {
+      let granted = false;
+      if (SAVE.owned.auras && !SAVE.owned.auras.includes("platinum")) {
+        SAVE.owned.auras.push("platinum");
+        granted = true;
+      }
+      if (SAVE.owned.titles && !SAVE.owned.titles.includes("platinum")) {
+        SAVE.owned.titles.push("platinum");
+        granted = true;
+      }
+      if (granted) persistSave();
+    }
+  };
+
+  // Destacar visualmente el Trofeo Platino en el modal de Logros
+  const _prevOpenAchPlat = openAchievementsModal;
+  openAchievementsModal = function () {
+    _prevOpenAchPlat();
+    const cards = document.querySelectorAll("#achGrid .ach-card");
+    const platIdx = ACHIEVEMENTS.findIndex(a => a.id === "platinum_master");
+    if (platIdx >= 0 && cards[platIdx]) {
+      cards[platIdx].classList.add("platinum-ach");
+      // Mostrarlo el primero arriba para tener siempre el objetivo Platino a la vista
+      document.getElementById("achGrid").prepend(cards[platIdx]);
+    }
+  };
 
   /* -----------------------------------------------------------------------
      5. INYECTAR BOTONES EN LA BARRA DE MODOS + MODALES DE TORRE Y DERROTA
@@ -571,4 +677,238 @@
   updateTopHUD();
   checkAchievements(true);
   if (isTryhardMode()) startEncounter();
+  
+  /* -----------------------------------------------------------------------
+     8. POPUP ÉPICO DE NIVEL COMPLETADO (HALL OF FAME + CONFETI + PREMIO)
+     ----------------------------------------------------------------------- */
+  if (!SAVE.completedLevels || typeof SAVE.completedLevels !== "object") {
+    SAVE.completedLevels = {};
+  }
+
+  const hofCss = document.createElement("style");
+  hofCss.textContent = `
+    .hof-modal-card {
+      position: relative;
+      overflow: hidden;
+      border: 5px solid #ffd166 !important;
+      background: radial-gradient(circle at 50% 0%, #3a236b 0%, #17132b 65%, #0d0a1a 100%) !important;
+      box-shadow: 0 0 40px rgba(255, 209, 102, 0.55), 0 0 80px rgba(199, 125, 255, 0.35) !important;
+      animation: hofPop 0.45s cubic-bezier(0.2, 1.2, 0.4, 1);
+    }
+    @keyframes hofPop {
+      0% { opacity: 0; transform: scale(0.72) rotate(-2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes medalFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.06); }
+    }
+    .hof-medal {
+      font-size: 62px;
+      line-height: 1;
+      display: inline-block;
+      filter: drop-shadow(0 0 16px rgba(255, 209, 102, 0.95));
+      animation: medalFloat 2s ease-in-out infinite;
+    }
+    .hof-banner {
+      font-family: var(--font-pixel);
+      font-size: 16px;
+      color: #ffd166;
+      text-shadow: 3px 3px 0 #111, 0 0 14px rgba(255, 209, 102, 0.8);
+      margin: 8px 0 4px;
+    }
+    .hof-region {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: #4cc9f0;
+      margin-bottom: 12px;
+    }
+    .hof-team {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+      padding: 10px;
+      background: rgba(10, 12, 26, 0.72);
+      border: 3px solid rgba(255, 209, 102, 0.5);
+      border-radius: 8px;
+    }
+    .hof-mon {
+      width: 56px;
+      height: 56px;
+      border-radius: 6px;
+      border: 2px solid #ffd166;
+      background: #141a2b;
+      overflow: hidden;
+      box-shadow: 0 3px 0 #000;
+    }
+    .hof-mon img { width: 100%; height: 100%; object-fit: cover; }
+    .hof-reward-pill {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #ffd166, #ff9f1c);
+      color: #1c1100;
+      border: 3px solid #111;
+      box-shadow: 0 4px 0 #111;
+      margin: 8px 0 14px;
+    }
+    .hof-confetti {
+      position: fixed;
+      top: -16px;
+      z-index: 260;
+      pointer-events: none;
+      font-size: 18px;
+    }
+  `;
+  document.head.appendChild(hofCss);
+
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="modal-backdrop" id="levelCompleteModal" style="z-index:250;">
+      <div class="pmd-box modal-card compact hof-modal-card">
+        <div class="modal-body" id="levelCompleteBody" style="text-align:center;padding:22px 20px;"></div>
+      </div>
+    </div>
+  `);
+
+  function playHallOfFameFanfare() {
+    // Melodía épica 8-bit de Salón de la Fama
+    const seq = [
+      [523, 0.11, 0.00], [659, 0.11, 0.11], [784, 0.11, 0.22], [1046, 0.22, 0.33],
+      [880, 0.11, 0.56], [988, 0.11, 0.67], [1046, 0.14, 0.78], [1318, 0.42, 0.94]
+    ];
+    seq.forEach(([f, d, t]) => playTone(f, d, "square", 0.1, t));
+  }
+
+  function launchHofConfetti() {
+    const glyphs = ["★", "✦", "🎉", "🪙", "✨", "💎"];
+    const colors = ["#ffd166", "#06d6a0", "#4cc9f0", "#ef476f", "#c77dff", "#ffffff"];
+    for (let i = 0; i < 42; i++) {
+      const c = document.createElement("div");
+      c.className = "hof-confetti";
+      c.textContent = glyphs[i % glyphs.length];
+      c.style.color = colors[i % colors.length];
+      c.style.left = (Math.random() * 100) + "vw";
+      document.body.appendChild(c);
+
+      const drift = (Math.random() - 0.5) * 180;
+      const rot = (Math.random() - 0.5) * 720;
+      const dur = 1600 + Math.random() * 1400;
+      c.animate([
+        { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+        { transform: `translate(${drift}px, 105vh) rotate(${rot}deg)`, opacity: 0.2 }
+      ], { duration: dur, delay: Math.random() * 450, easing: "cubic-bezier(0.25, 0.6, 0.4, 1)" });
+
+      setTimeout(() => c.remove(), dur + 500);
+    }
+  }
+
+  function showLevelCompletePopup(levelId, isComp, list) {
+    isPaused = true;
+    document.body.classList.remove("mobile-typing");
+    if (document.activeElement && document.activeElement.id === "answerInput") {
+      document.activeElement.blur();
+    }
+
+    const meta = LEVEL_META[levelId - 1];
+    const bonusCoins = meta.shiny ? 2500 : 1000;
+    const bonusXp = meta.shiny ? 1200 : 500;
+
+    SAVE.coins += bonusCoins;
+    SAVE.stats.totalCoinsEarned = (SAVE.stats.totalCoinsEarned || 0) + bonusCoins;
+    SAVE.xp += bonusXp;
+    persistSave();
+    updateTopHUD();
+    checkAchievements();
+
+    playHallOfFameFanfare();
+    launchHofConfetti();
+
+    // Elegir hasta 6 Pokémon icónicos del nivel completado para el Salón de la Fama
+    const step = Math.max(1, Math.floor(list.length / 6));
+    const showcase = [];
+    for (let i = 0; i < list.length && showcase.length < 6; i += step) {
+      showcase.push(list[i]);
+    }
+
+    const nextLv = levelId < 18 ? levelId + 1 : null;
+    const nextMeta = nextLv ? LEVEL_META[nextLv - 1] : null;
+    const modeLabel = isComp ? "CONJUNTOS DE KANJI" : "KANJIS INDIVIDUALES";
+
+    document.getElementById("levelCompleteBody").innerHTML = `
+      <div class="hof-medal">${meta.shiny ? "👑" : "🏅"}</div>
+      <div class="hof-banner">¡NIVEL ${levelId} COMPLETADO!</div>
+      <div class="hof-region">GEN ${meta.gen}: ${meta.region.toUpperCase()} · ${meta.jlpt} (${modeLabel})</div>
+      <div style="font-size:21px;color:#fffdf5;">
+        ¡Has capturado el <strong>100%</strong> (${list.length}/${list.length}) de los Pokémon de esta región!
+      </div>
+      <div class="hof-team" id="hofTeamGrid"></div>
+      <div class="hof-reward-pill">🎁 RECOMPENSA: +${bonusCoins}🪙 · +${bonusXp} XP</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        ${nextLv ? `<button class="btn btn-green" style="font-size:11px;padding:12px 18px;" onclick="advanceToNextLevel(${nextLv}, ${isComp})">🚀 IR AL NV.${nextLv} (${nextMeta.region})</button>` : ""}
+        <button class="btn btn-primary" style="font-size:11px;padding:12px 18px;" onclick="closeLevelCompletePopup()">✅ ¡GENIAL!</button>
+      </div>
+    `;
+
+    const teamGrid = document.getElementById("hofTeamGrid");
+    showcase.forEach(mon => {
+      const box = document.createElement("div");
+      box.className = "hof-mon";
+      box.title = `${mon.poke} (${mon.kanji})`;
+      const img = document.createElement("img");
+      img.className = "pixel-art";
+      setPortraitWithFallback(img, mon.dex, mon.shiny, "Joyous");
+      box.appendChild(img);
+      teamGrid.appendChild(box);
+    });
+
+    document.getElementById("levelCompleteModal").classList.add("open");
+  }
+
+  window.closeLevelCompletePopup = function () {
+    document.getElementById("levelCompleteModal").classList.remove("open");
+    isPaused = false;
+    SFX.click();
+  };
+
+  window.advanceToNextLevel = function (nextLv, isComp) {
+    document.getElementById("levelCompleteModal").classList.remove("open");
+    if (isComp) {
+      SAVE.gameMode = "compound";
+      SAVE.currentCompoundLevel = nextLv;
+    } else {
+      SAVE.gameMode = "kanji";
+      SAVE.currentLevel = nextLv;
+    }
+    persistSave();
+    SFX.discover();
+    isPaused = false;
+    startEncounter();
+  };
+
+  // Detectar al instante cuando el último Pokémon de un nivel llega a 5/5!
+  const _prevCorrectHof = handleCorrectCapture;
+  handleCorrectCapture = function () {
+    const entry = currentEntry;
+    const wasBefore = entry ? getProg(entry.uid).count : 5;
+    _prevCorrectHof();
+
+    if (!entry || wasBefore >= 5 || getProg(entry.uid).count < 5) return;
+    if (!SAVE.completedLevels) SAVE.completedLevels = {};
+
+    const isComp = Boolean(entry.isCompound);
+    const lmap = isComp ? window.COMPOUND_LEVEL_MAP : LEVEL_MAP;
+    const list = lmap[entry.level] || [];
+    const key = `${isComp ? "C" : "K"}_${entry.level}`;
+
+    if (list.length > 0 && SAVE.completedLevels[key] !== list.length && list.every(e => isCaptured(e.uid))) {
+      SAVE.completedLevels[key] = list.length;
+      persistSave();
+      // Esperar a que termine la animación de captura 5/5 y lanzar el Salón de la Fama!
+      setTimeout(() => showLevelCompletePopup(entry.level, isComp, list), 2150);
+    }
+  };
 })();
