@@ -832,19 +832,54 @@
   pickNextEntry = function (forceDiscover = false) {
     const info = getLevelPoolInfo(activeLevelId());
     if (!info.entries.length) return null;
+
+    // 1. Mantener un lote activo de 4 a 7 Kanjis/Conjuntos nuevos
     if (info.unseen.length > 0) {
-      if (forceDiscover || info.seen.length === 0 || info.activeUncaptured.length < 4) return info.unseen[0];
-      if (info.activeUncaptured.length < 7 && Math.random() < 0.25) return info.unseen[0];
+      if (forceDiscover || info.seen.length === 0 || info.activeUncaptured.length < 4) {
+        return info.unseen[0];
+      }
+      if (info.activeUncaptured.length < 7 && Math.random() < 0.25) {
+        return info.unseen[0];
+      }
     }
-    let candidates = info.seen.filter(e => e.uid !== lastEntryUid);
-    if (!candidates.length) candidates = info.seen;
-    const weighted = [];
-    candidates.forEach(e => {
-      const p = getProg(e.uid);
-      const w = p.count < 5 ? (7 - p.count) : 1;
-      for (let i = 0; i < w; i++) weighted.push(e);
-    });
-    return weighted[Math.floor(Math.random() * weighted.length)];
+
+    const pickWeighted = (items, weightFn) => {
+      const scored = items.map((e, idx) => ({ e, w: Math.max(1, weightFn(e, idx, items.length)) }));
+      const total = scored.reduce((s, x) => s + x.w, 0);
+      let r = Math.random() * total;
+      for (const x of scored) {
+        r -= x.w;
+        if (r <= 0) return x.e;
+      }
+      return scored[scored.length - 1].e;
+    };
+
+    const active = info.activeUncaptured.filter(e => e.uid !== lastEntryUid);
+    const captured = info.captured.filter(e => e.uid !== lastEntryUid);
+
+    // 2. Balance 50% nuevos / 50% viejos (sube suave en los primeros 5 capturados)
+    const reviewChance = Math.min(0.50, captured.length * 0.10);
+    const doReview = captured.length > 0 && (active.length === 0 || Math.random() < reviewChance);
+
+    // 50% Kanjis/Conjuntos en progreso (priorizando suavemente los últimos aprendidos)
+    if (!doReview && active.length > 0) {
+      return pickWeighted(active, (e, idx, len) => {
+        const p = getProg(e.uid);
+        const recency = idx >= len - 4 ? 4 : 2;
+        return recency + (7 - p.count);
+      });
+    }
+
+    // 50% Kanjis/Conjuntos viejos capturados (mezcla recientes + aleatorios del nivel)
+    if (captured.length > 0) {
+      if (Math.random() < 0.5) {
+        const recentCap = captured.slice(-15);
+        return recentCap[Math.floor(Math.random() * recentCap.length)];
+      }
+      return captured[Math.floor(Math.random() * captured.length)];
+    }
+
+    return info.activeUncaptured[0] || info.seen[0];
   };
 
   const _origStartEncounter = startEncounter;
