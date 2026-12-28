@@ -732,4 +732,16 @@
   checkAchievements(true);
   updateTopHUD();
   if (isHubSupreme() || isVocabTryhard()) startEncounter();
+
+   /* Hotkey para 💡 PISTA: F1 o Ctrl + Espacio */
+  document.addEventListener("keydown", (e) => {
+    const isHintKey = e.key === "F1" || (e.ctrlKey && e.code === "Space");
+    if (!isHintKey) return;
+    if (document.querySelector(".modal-backdrop.open")) return;
+    e.preventDefault();
+    if (typeof useProgressiveHint === "function") useProgressiveHint();
+  });
+
+  const hintBtnEl = document.getElementById("btnProgressiveHint") || document.querySelector("button[onclick='useProgressiveHint()']");
+  if (hintBtnEl) hintBtnEl.title = "Pista progresiva (Atajo: F1 o Ctrl + Espacio)";
 })();
