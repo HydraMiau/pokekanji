@@ -8,27 +8,15 @@
   if (window.__POKE_MULTI_CLOUD_LOADED__) return;
   window.__POKE_MULTI_CLOUD_LOADED__ = true;
 
-  // Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyBxjJAAmv8HvZdTnwGfHca3Tq2Q07OxBls",
-  authDomain: "pokekanji-cloud.firebaseapp.com",
-  projectId: "pokekanji-cloud",
-  storageBucket: "pokekanji-cloud.firebasestorage.app",
-  messagingSenderId: "689566840963",
-  appId: "1:689566840963:web:e859334dbc03317a4503b6",
-  measurementId: "G-VFWFBGFTD5"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBxjJAAmv8HvZdTnwGfHca3Tq2Q07OxBls",
+    authDomain: "pokekanji-cloud.firebaseapp.com",
+    projectId: "pokekanji-cloud",
+    storageBucket: "pokekanji-cloud.firebasestorage.app",
+    messagingSenderId: "689566840963",
+    appId: "1:689566840963:web:e859334dbc03317a4503b6",
+    measurementId: "G-VFWFBGFTD5"
+  };
 
   // Detecta automáticamente si está corriendo en PokéKanji o PokéFrançais
   const GAME_ID = (typeof SAVE_KEY !== "undefined" && SAVE_KEY.includes("francais"))
